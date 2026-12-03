@@ -1,0 +1,8 @@
+{
+  "name": "Remix Coda Love Atlas 4.0",
+  "description": "Human Atlas",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

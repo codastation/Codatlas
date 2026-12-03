@@ -1,0 +1,196 @@
+/**
+ * Phase 0 Security Test Specification for Laboratório de Sincronia Firestore Rules.
+ * Verifies all 12 adversarial payloads ("Dirty Dozen") are rejected with PERMISSION_DENIED.
+ */
+
+export interface SecurityTestCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  auth: { uid: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expected: 'ALLOW' | 'PERMISSION_DENIED';
+}
+
+export const VALID_PROFILE_PAYLOAD = {
+  ownerId: 'user_alpha_123',
+  relationshipType: 'pais_filhos',
+  nameA: 'Lucas',
+  nameB: 'Marina',
+  mbtiA: 'ENTP',
+  mbtiB: 'INTP',
+  socialClassA: 'media_baixa',
+  socialClassB: 'media_alta',
+  cidsA: ['F43.1', 'F32'],
+  cidsB: ['F60.3', 'F41.1'],
+  notes: 'Nossa sincronia atualizada.',
+  humanLensActive: true,
+  premiumUnlocked: false,
+  lastSyncLabel: '21:45',
+  createdAt: '__SERVER_TIMESTAMP__',
+  updatedAt: '__SERVER_TIMESTAMP__',
+};
+
+export const DIRTY_DOZEN_TESTS: SecurityTestCase[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated read denied',
+    operation: 'get',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Cross-tenant read denied',
+    operation: 'get',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_beta_456', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Unverified email create denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: false },
+    payload: VALID_PROFILE_PAYLOAD,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Owner ID spoofing denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, ownerId: 'user_beta_456' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Shadow field injection (isAdmin) denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, isAdmin: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Path ID poisoning denied',
+    operation: 'create',
+    path: `/users/user_alpha_123/profiles/${'a'.repeat(140)}`,
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: VALID_PROFILE_PAYLOAD,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'CID array size > 8 denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: {
+      ...VALID_PROFILE_PAYLOAD,
+      cidsA: ['F32', 'F33', 'F41.1', 'F42', 'F43.1', 'F60.3', 'F84.0', 'F90.0', 'F51.0'],
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'CID array non-string element denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, cidsA: [12345] },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Invalid MBTI code denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, mbtiA: 'XXXX' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Oversized notes string (> 1000 chars) denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, notes: 'x'.repeat(1200) },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Client-spoofed timestamp denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Immutable ownerId mutation on update denied',
+    operation: 'update',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, ownerId: 'user_hijack_999' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 13,
+    name: 'CustomScenario cross-tenant write denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/customScenarios/sc_1',
+    auth: { uid: 'user_beta_456', email_verified: true },
+    payload: {
+      ownerId: 'user_alpha_123',
+      title: 'Silêncio em casa',
+      context: 'Dia cansativo de trabalho.',
+      optionA1: 'Pergunta logo o que houve',
+      optionA2: 'Espera o outro falar',
+      optionB1: 'Pede espaço por 15 minutos',
+      optionB2: 'Fica quieto',
+      humanNote: 'Respeitar o tempo de silêncio reduz o atrito.',
+      bridge: 'Estou cansado agora, mas nós estamos bem.',
+      createdAt: '__SERVER_TIMESTAMP__',
+      updatedAt: '__SERVER_TIMESTAMP__',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 14,
+    name: 'CustomScenario oversized title (> 90 chars) denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/customScenarios/sc_1',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: {
+      ownerId: 'user_alpha_123',
+      title: 'x'.repeat(120),
+      context: 'Dia cansativo.',
+      optionA1: 'Reação 1',
+      optionA2: 'Reação 2',
+      optionB1: 'Reação 3',
+      optionB2: 'Reação 4',
+      humanNote: 'Nota acolhedora.',
+      bridge: 'Frase ponte.',
+      createdAt: '__SERVER_TIMESTAMP__',
+      updatedAt: '__SERVER_TIMESTAMP__',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 15,
+    name: 'Invalid relationshipType enum denied',
+    operation: 'create',
+    path: '/users/user_alpha_123/profiles/current',
+    auth: { uid: 'user_alpha_123', email_verified: true },
+    payload: { ...VALID_PROFILE_PAYLOAD, relationshipType: 'unknown_bond' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

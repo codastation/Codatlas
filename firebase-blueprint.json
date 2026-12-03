@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "CoupleSyncProfile": {
+      "title": "CoupleSyncProfile",
+      "description": "Persisted couple MBTI, social context, CID-10 items, notes, and sync preferences owned by a verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "relationshipType": {
+          "type": "string",
+          "enum": [
+            "casal",
+            "pais_filhos",
+            "irmaos",
+            "amigos",
+            "trabalho",
+            "lider_liderado",
+            "familia_extensa",
+            "convivencia"
+          ],
+          "description": "Selected human relationship type between Person A and Person B."
+        },
+        "nameA": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of Partner A."
+        },
+        "nameB": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of Partner B."
+        },
+        "mbtiA": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^(INTJ|INTP|ENTJ|ENTP|INFJ|INFP|ENFJ|ENFP|ISTJ|ISFJ|ESTJ|ESFJ|ISTP|ISFP|ESTP|ESFP)$",
+          "description": "MBTI 4-letter type for Partner A."
+        },
+        "mbtiB": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^(INTJ|INTP|ENTJ|ENTP|INFJ|INFP|ENFJ|ENFP|ISTJ|ISFJ|ESTJ|ESFJ|ISTP|ISFP|ESTP|ESFP)$",
+          "description": "MBTI 4-letter type for Partner B."
+        },
+        "socialClassA": {
+          "type": "string",
+          "enum": ["baixa", "media_baixa", "media", "media_alta", "alta"],
+          "description": "Social origin context for Partner A."
+        },
+        "socialClassB": {
+          "type": "string",
+          "enum": ["baixa", "media_baixa", "media", "media_alta", "alta"],
+          "description": "Social origin context for Partner B."
+        },
+        "cidsA": {
+          "type": "array",
+          "description": "Up to 8 CID-10 Chapter V codes for Partner A."
+        },
+        "cidsB": {
+          "type": "array",
+          "description": "Up to 8 CID-10 Chapter V codes for Partner B."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional couple notes and sync observations."
+        },
+        "humanLensActive": {
+          "type": "boolean",
+          "description": "Whether welcoming plain language mode is enabled."
+        },
+        "premiumUnlocked": {
+          "type": "boolean",
+          "description": "Whether the couple unlocked the full report via Pix."
+        },
+        "lastSyncLabel": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Formatted HH:MM time of last sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "nameA",
+        "nameB",
+        "mbtiA",
+        "mbtiB",
+        "socialClassA",
+        "socialClassB",
+        "cidsA",
+        "cidsB",
+        "notes",
+        "humanLensActive",
+        "premiumUnlocked",
+        "lastSyncLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncSnapshot": {
+      "title": "SyncSnapshot",
+      "description": "Historical snapshot of a couple compatibility calculation and archetype.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the snapshot owner."
+        },
+        "relationshipType": {
+          "type": "string",
+          "enum": [
+            "casal",
+            "pais_filhos",
+            "irmaos",
+            "amigos",
+            "trabalho",
+            "lider_liderado",
+            "familia_extensa",
+            "convivencia"
+          ],
+          "description": "Relationship type active when the snapshot was recorded."
+        },
+        "nameA": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "nameB": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "mbtiA": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^(INTJ|INTP|ENTJ|ENTP|INFJ|INFP|ENFJ|ENFP|ISTJ|ISFJ|ESTJ|ESFJ|ISTP|ISFP|ESTP|ESFP)$"
+        },
+        "mbtiB": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^(INTJ|INTP|ENTJ|ENTP|INFJ|INFP|ENFJ|ENFP|ISTJ|ISFJ|ESTJ|ESFJ|ISTP|ISFP|ESTP|ESFP)$"
+        },
+        "syncScore": {
+          "type": "integer",
+          "description": "Calculated compatibility score from 0 to 100."
+        },
+        "archetype": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "nameA",
+        "nameB",
+        "mbtiA",
+        "mbtiB",
+        "syncScore",
+        "archetype",
+        "createdAt"
+      ]
+    },
+    "CustomScenario": {
+      "title": "CustomScenario",
+      "description": "User-created custom situation in Tradução de Reações no Piloto Automático (Premium only, up to 15).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the scenario owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "context": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "optionA1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "optionA2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "optionB1": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "optionB2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "humanNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "bridge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "context",
+        "optionA1",
+        "optionA2",
+        "optionB1",
+        "optionB2",
+        "humanNote",
+        "bridge",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/CoupleSyncProfile" },
+      "description": "Private couple sync profile document owned exclusively by userId."
+    },
+    "/users/{userId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/SyncSnapshot" },
+      "description": "Private historical sync snapshots owned exclusively by userId."
+    },
+    "/users/{userId}/customScenarios/{scenarioId}": {
+      "schema": { "$ref": "#/entities/CustomScenario" },
+      "description": "Private user-created simulator situations owned exclusively by userId."
+    }
+  }
+}

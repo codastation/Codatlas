@@ -1,0 +1,259 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMbti(code) {
+      return code is string
+        && code.size() == 4
+        && code.matches('^(INTJ|INTP|ENTJ|ENTP|INFJ|INFP|ENFJ|ENFP|ISTJ|ISFJ|ESTJ|ESFJ|ISTP|ISFP|ESTP|ESFP)$');
+    }
+
+    function isValidSocialClass(cls) {
+      return cls is string
+        && (cls == 'baixa' || cls == 'media_baixa' || cls == 'media' || cls == 'media_alta' || cls == 'alta');
+    }
+
+    function isValidRelationshipType(rel) {
+      return rel is string
+        && (
+          rel == 'casal'
+          || rel == 'pais_filhos'
+          || rel == 'irmaos'
+          || rel == 'amigos'
+          || rel == 'trabalho'
+          || rel == 'lider_liderado'
+          || rel == 'familia_extensa'
+          || rel == 'convivencia'
+        );
+    }
+
+    function isValidCidList(listVal) {
+      return listVal is list
+        && listVal.size() <= 8
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 2 && listVal[0].size() <= 12));
+    }
+
+    // Pillar 2: Validation Blueprint for CoupleSyncProfile
+    function isValidCoupleSyncProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'nameA', 'nameB', 'mbtiA', 'mbtiB',
+          'socialClassA', 'socialClassB', 'cidsA', 'cidsB',
+          'notes', 'humanLensActive', 'premiumUnlocked',
+          'lastSyncLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'relationshipType', 'nameA', 'nameB', 'mbtiA', 'mbtiB',
+          'socialClassA', 'socialClassB', 'cidsA', 'cidsB',
+          'notes', 'humanLensActive', 'premiumUnlocked',
+          'lastSyncLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && (!('relationshipType' in data) || isValidRelationshipType(data.relationshipType))
+        && data.nameA is string && data.nameA.size() >= 1 && data.nameA.size() <= 60
+        && data.nameB is string && data.nameB.size() >= 1 && data.nameB.size() <= 60
+        && isValidMbti(data.mbtiA)
+        && isValidMbti(data.mbtiB)
+        && isValidSocialClass(data.socialClassA)
+        && isValidSocialClass(data.socialClassB)
+        && isValidCidList(data.cidsA)
+        && isValidCidList(data.cidsB)
+        && data.notes is string && data.notes.size() <= 1000
+        && data.humanLensActive is bool
+        && data.premiumUnlocked is bool
+        && data.lastSyncLabel is string && data.lastSyncLabel.size() <= 32
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for SyncSnapshot
+    function isValidSyncSnapshot(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'nameA', 'nameB', 'mbtiA', 'mbtiB',
+          'syncScore', 'archetype', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'relationshipType', 'nameA', 'nameB', 'mbtiA', 'mbtiB',
+          'syncScore', 'archetype', 'createdAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && (!('relationshipType' in data) || isValidRelationshipType(data.relationshipType))
+        && data.nameA is string && data.nameA.size() >= 1 && data.nameA.size() <= 60
+        && data.nameB is string && data.nameB.size() >= 1 && data.nameB.size() <= 60
+        && isValidMbti(data.mbtiA)
+        && isValidMbti(data.mbtiB)
+        && data.syncScore is int && data.syncScore >= 0 && data.syncScore <= 100
+        && data.archetype is string && data.archetype.size() >= 1 && data.archetype.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // Pillar 2: Validation Blueprint for CustomScenario
+    function isValidCustomScenario(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'context',
+          'optionA1', 'optionA2', 'optionB1', 'optionB2',
+          'humanNote', 'bridge', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'context',
+          'optionA1', 'optionA2', 'optionB1', 'optionB2',
+          'humanNote', 'bridge', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 90
+        && data.context is string && data.context.size() >= 1 && data.context.size() <= 240
+        && data.optionA1 is string && data.optionA1.size() >= 1 && data.optionA1.size() <= 180
+        && data.optionA2 is string && data.optionA2.size() >= 1 && data.optionA2.size() <= 180
+        && data.optionB1 is string && data.optionB1.size() >= 1 && data.optionB1.size() <= 180
+        && data.optionB2 is string && data.optionB2.size() >= 1 && data.optionB2.size() <= 180
+        && data.humanNote is string && data.humanNote.size() >= 1 && data.humanNote.size() <= 360
+        && data.bridge is string && data.bridge.size() >= 1 && data.bridge.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection 1: /users/{userId}/profiles/{profileId}
+    match /users/{userId}/profiles/{profileId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(profileId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(profileId)
+        && isValidCoupleSyncProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(profileId)
+        && isValidCoupleSyncProfile(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Save & Sync Relationship Profile
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'relationshipType', 'nameA', 'nameB', 'mbtiA', 'mbtiB',
+            'socialClassA', 'socialClassB', 'cidsA', 'cidsB',
+            'notes', 'humanLensActive', 'lastSyncLabel', 'updatedAt'
+          ]) ||
+          // Action 2: Unlock Premium Status
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'premiumUnlocked', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(profileId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 2: /users/{userId}/snapshots/{snapshotId}
+    match /users/{userId}/snapshots/{snapshotId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(snapshotId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(snapshotId)
+        && isValidSyncSnapshot(incoming(), userId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(snapshotId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 3: /users/{userId}/customScenarios/{scenarioId}
+    match /users/{userId}/customScenarios/{scenarioId} {
+      allow get: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(scenarioId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(scenarioId)
+        && isValidCustomScenario(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(scenarioId)
+        && isValidCustomScenario(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'context',
+          'optionA1', 'optionA2', 'optionB1', 'optionB2',
+          'humanNote', 'bridge', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(scenarioId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

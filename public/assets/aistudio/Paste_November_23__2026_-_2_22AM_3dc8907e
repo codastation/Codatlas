@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas de Compreensão Mútua & Tradução Afetiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a 0%, #090d16 55%, #060911 100%);
+            color: #e2e8f0;
+            font-size: 17px;
+            line-height: 1.65;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.65);
+        }
+        .partner-a-card {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.09), rgba(15, 23, 42, 0.85));
+            border: 1px solid rgba(245, 158, 11, 0.28);
+        }
+        .partner-b-card {
+            background: linear-gradient(145deg, rgba(139, 92, 246, 0.10), rgba(15, 23, 42, 0.85));
+            border: 1px solid rgba(139, 92, 246, 0.30);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar personalizada para menus dropdown pesquisáveis */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+        .dropdown-panel {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.82);
+        }
+        .tab-btn-active {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.25));
+            border-color: rgba(129, 140, 248, 0.65);
+            color: #ffffff;
+        }
+        input[type="range"] {
+            accent-color: #818cf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Notificação Toast (substitui alert) -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 hidden px-5 py-3.5 rounded-2xl bg-emerald-600 text-white font-semibold text-sm shadow-2xl border border-emerald-400/50 transition-all">
+        Texto copiado com sucesso!
+    </div>
+
+    <!-- Cabeçalho Editorial Acolhedor (não fixo, rola com a página) -->
+    <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                        <span id="header-badge-a" class="px-3.5 py-1 text-sm font-semibold bg-amber-500/15 text-amber-300 rounded-full border border-amber-500/30">
+                            Parceiro A: Origem Trabalhadora • ENTP • 3 itens CID-10
+                        </span>
+                        <span class="text-slate-400 font-bold text-lg">+</span>
+                        <span id="header-badge-b" class="px-3.5 py-1 text-sm font-semibold bg-violet-500/15 text-violet-300 rounded-full border border-violet-500/30">
+                            Parceiro B: Origem Estável • INTP • 3 itens CID-10
+                        </span>
+                        <span id="autosave-indicator" class="px-3 py-1 text-xs font-semibold bg-emerald-500/15 text-emerald-300 rounded-full border border-emerald-500/30">
+                            ✓ Salvo automaticamente
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Guia de Compreensão do Casal & Tradução de Sentimentos
+                    </h1>
+                </div>
+
+                <!-- Controles Superiores: Personalizar Perfis + Alternador de Linguagem -->
+                <div class="flex flex-wrap items-center gap-2.5 self-stretch lg:self-auto">
+                    <button type="button" onclick="toggleProfileStudio()" id="btn-toggle-studio" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600/25 text-indigo-200 border border-indigo-400/40 hover:bg-indigo-600/40 transition-all flex items-center gap-2">
+                        <span>🎛️</span> <span id="studio-btn-label">Recolher Perfis (MBTI & CID-10)</span>
+                    </button>
+                    <div class="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80">
+                        <span class="text-xs sm:text-sm text-slate-300 pl-2 font-medium hidden sm:inline">Linguagem:</span>
+                        <button type="button" onclick="toggleLensMode()" id="lens-toggle-btn" class="px-3.5 py-2 rounded-lg text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all">
+                            🌿 Simples & Acolhedora (Ativo)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegação das 7 Abas -->
+            <nav class="mt-6 flex flex-wrap gap-2" aria-label="Módulos do Guia">
+                <button type="button" onclick="switchTab('fundamentos')" id="tab-fundamentos" class="tab-btn tab-btn-active px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    1. Mapa & Gráficos
+                </button>
+                <button type="button" onclick="switchTab('simulador')" id="tab-simulador" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    2. Situações do Dia a Dia
+                </button>
+                <button type="button" onclick="switchTab('termometro')" id="tab-termometro" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    3. Termômetro de Hoje
+                </button>
+                <button type="button" onclick="switchTab('desmontador')" id="tab-desmontador" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    4. Entender uma Briga
+                </button>
+                <button type="button" onclick="switchTab('baixaenergia')" id="tab-baixaenergia" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    5. Dias Sem Energia
+                </button>
+                <button type="button" onclick="switchTab('sos')" id="tab-sos" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    6. Pausa de 3 Minutos
+                </button>
+                <button type="button" onclick="switchTab('classe')" id="tab-classe" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-700/80 bg-slate-900/70 text-slate-300 hover:text-white transition-all">
+                    7. Acordos & Tradutor
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
+
+        <!-- =================================================================== -->
+        <!-- ESTÚDIO DE CONFIGURAÇÃO DE PERFIS (16 MBTIs + CID-10 CAPÍTULO V)    -->
+        <!-- =================================================================== -->
+        <section id="profile-studio-panel" class="mb-10 fade-in">
+            <div class="glass-card rounded-3xl p-5 sm:p-7 border border-indigo-500/30 space-y-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-800/90 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 mono">Perfis do Casal • 16 Personalidades MBTI + Lista CID-10 (Cap. V)</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+                            Escolha o Jeito de Ser de Cada Parceiro
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-300 mt-1">
+                            Qualquer mudança feita aqui é <strong>salva automaticamente</strong> e atualiza na hora <strong>todas as 7 abas do site</strong> (gráficos, situações, termômetro, pausa de 3 minutos, acordos e tradutor de frases).
+                        </p>
+                    </div>
+                    <button type="button" onclick="resetDefaultProfiles()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all shrink-0">
+                        ↺ Restaurar Exemplo Inicial
+                    </button>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- CONFIGURADOR PARCEIRO A -->
+                    <div class="partner-a-card rounded-2xl p-5 sm:p-6 space-y-5 relative">
+                        <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-lg font-extrabold text-amber-300">A</span>
+                                <div>
+                                    <h3 class="font-bold text-amber-300 text-lg leading-tight">Parceiro A</h3>
+                                    <p class="text-xs text-slate-300" id="studio-sub-a">ENTP • Origem Trabalhadora</p>
+                                </div>
+                            </div>
+                            <span id="cid-counter-a" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30 mono">3 / 10 CID-10</span>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-amber-200/90 mb-1.5 mono">Origem / Contexto Social</label>
+                                <select id="class-select-a" onchange="updatePartnerClass('A', this.value)" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-400 outline-none">
+                                    <option value="baixa" selected>Origem Trabalhadora / Popular</option>
+                                    <option value="media">Classe Média / Transição</option>
+                                    <option value="alta">Origem Estável / Alta Renda</option>
+                                </select>
+                            </div>
+
+                            <!-- Dropdown MBTI Pesquisável A -->
+                            <div class="relative" id="mbti-dropdown-wrap-a">
+                                <label class="block text-xs font-bold uppercase text-amber-200/90 mb-1.5 mono">Personalidade MBTI (16 tipos)</label>
+                                <button type="button" onclick="toggleDropdown('mbti-menu-a')" class="w-full flex items-center justify-between bg-slate-950/90 border border-slate-700 hover:border-amber-400/70 rounded-xl px-3.5 py-2.5 text-sm text-white transition-all">
+                                    <span id="mbti-selected-label-a" class="font-semibold truncate">ENTP — Inovador</span>
+                                    <span class="text-slate-400 ml-2">▾</span>
+                                </button>
+                                <div id="mbti-menu-a" class="hidden absolute left-0 right-0 mt-2 bg-slate-950 border border-amber-500/40 rounded-2xl p-3 z-40 dropdown-panel space-y-2">
+                                    <input type="text" id="mbti-search-a" oninput="renderMbtiList('A')" placeholder="🔍 Pesquisar MBTI (ex: ENTP, INFJ, Ni)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-400">
+                                    <div id="mbti-list-a" class="max-h-56 overflow-y-auto custom-scroll space-y-1 pr-1"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dropdown CID-10 Cap. V Pesquisável (Até 10) A -->
+                        <div class="relative" id="cid-dropdown-wrap-a">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-xs font-bold uppercase text-amber-200/90 mono">Transtornos CID-10 (Cap. V: F00–F99)</label>
+                                <span id="cid-limit-msg-a" class="text-xs text-rose-300 font-semibold hidden">Limite de 10 atingido</span>
+                            </div>
+                            <button type="button" onclick="toggleDropdown('cid-menu-a')" class="w-full flex items-center justify-between bg-slate-950/90 border border-slate-700 hover:border-amber-400/70 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 transition-all">
+                                <span>🔎 Pesquisar e adicionar transtornos da CID-10...</span>
+                                <span class="text-slate-400 ml-2">▾</span>
+                            </button>
+                            <div id="cid-menu-a" class="hidden absolute left-0 right-0 mt-2 bg-slate-950 border border-amber-500/40 rounded-2xl p-3 z-40 dropdown-panel space-y-2.5">
+                                <input type="text" id="cid-search-a" oninput="renderCidList('A')" placeholder="Digite código (F41, F60.3) ou nome (Depressão, TDAH, TEPT)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-amber-400">
+                                <div id="cid-list-a" class="max-h-64 overflow-y-auto custom-scroll space-y-1 pr-1"></div>
+                            </div>
+                            <div id="cid-chips-a" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- CONFIGURADOR PARCEIRO B -->
+                    <div class="partner-b-card rounded-2xl p-5 sm:p-6 space-y-5 relative">
+                        <div class="flex items-center justify-between border-b border-violet-500/20 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-400/40 flex items-center justify-center text-lg font-extrabold text-violet-300">B</span>
+                                <div>
+                                    <h3 class="font-bold text-violet-300 text-lg leading-tight">Parceiro B</h3>
+                                    <p class="text-xs text-slate-300" id="studio-sub-b">INTP • Origem Estável</p>
+                                </div>
+                            </div>
+                            <span id="cid-counter-b" class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-200 border border-violet-400/30 mono">3 / 10 CID-10</span>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-violet-200/90 mb-1.5 mono">Origem / Contexto Social</label>
+                                <select id="class-select-b" onchange="updatePartnerClass('B', this.value)" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-violet-400 outline-none">
+                                    <option value="baixa">Origem Trabalhadora / Popular</option>
+                                    <option value="media">Classe Média / Transição</option>
+                                    <option value="alta" selected>Origem Estável / Alta Renda</option>
+                                </select>
+                            </div>
+
+                            <!-- Dropdown MBTI Pesquisável B -->
+                            <div class="relative" id="mbti-dropdown-wrap-b">
+                                <label class="block text-xs font-bold uppercase text-violet-200/90 mb-1.5 mono">Personalidade MBTI (16 tipos)</label>
+                                <button type="button" onclick="toggleDropdown('mbti-menu-b')" class="w-full flex items-center justify-between bg-slate-950/90 border border-slate-700 hover:border-violet-400/70 rounded-xl px-3.5 py-2.5 text-sm text-white transition-all">
+                                    <span id="mbti-selected-label-b" class="font-semibold truncate">INTP — Lógico</span>
+                                    <span class="text-slate-400 ml-2">▾</span>
+                                </button>
+                                <div id="mbti-menu-b" class="hidden absolute left-0 right-0 mt-2 bg-slate-950 border border-violet-500/40 rounded-2xl p-3 z-40 dropdown-panel space-y-2">
+                                    <input type="text" id="mbti-search-b" oninput="renderMbtiList('B')" placeholder="🔍 Pesquisar MBTI (ex: INTP, ENFJ, Ti)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400">
+                                    <div id="mbti-list-b" class="max-h-56 overflow-y-auto custom-scroll space-y-1 pr-1"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dropdown CID-10 Cap. V Pesquisável (Até 10) B -->
+                        <div class="relative" id="cid-dropdown-wrap-b">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <label class="block text-xs font-bold uppercase text-violet-200/90 mono">Transtornos CID-10 (Cap. V: F00–F99)</label>
+                                <span id="cid-limit-msg-b" class="text-xs text-rose-300 font-semibold hidden">Limite de 10 atingido</span>
+                            </div>
+                            <button type="button" onclick="toggleDropdown('cid-menu-b')" class="w-full flex items-center justify-between bg-slate-950/90 border border-slate-700 hover:border-violet-400/70 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 transition-all">
+                                <span>🔎 Pesquisar e adicionar transtornos da CID-10...</span>
+                                <span class="text-slate-400 ml-2">▾</span>
+                            </button>
+                            <div id="cid-menu-b" class="hidden absolute left-0 right-0 mt-2 bg-slate-950 border border-violet-500/40 rounded-2xl p-3 z-40 dropdown-panel space-y-2.5">
+                                <input type="text" id="cid-search-b" oninput="renderCidList('B')" placeholder="Digite código (F60.3, F31) ou nome (Borderline, Bipolar, TOC)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-400 outline-none focus:border-violet-400">
+                                <div id="cid-list-b" class="max-h-64 overflow-y-auto custom-scroll space-y-1 pr-1"></div>
+                            </div>
+                            <div id="cid-chips-b" class="flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 1: GRÁFICOS EXPLICATIVOS & COMO NOSSAS ORIGENS MOLDAM A MENTE   -->
+        <!-- =================================================================== -->
+        <section id="sec-fundamentos" class="tab-section space-y-8 fade-in">
+            <!-- Painel Dinâmico de Cruzamento MBTI + CID-10 -->
+            <div id="dynamic-profile-matrix" class="glass-card rounded-2xl p-6 sm:p-8 border-l-4 border-indigo-400 space-y-6"></div>
+
+            <!-- Introdução Empática -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 border-l-4 border-emerald-400">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 mono">Premissa Central • Empatia Antes de Rótulos</span>
+                <h2 class="text-2xl font-bold text-white mt-1">Não é falta de amor — é diferença de idioma emocional e ritmo</h2>
+                <p class="text-slate-300 mt-3 text-base sm:text-lg leading-relaxed">
+                    Quando duas pessoas vêm de histórias de vida, contextos materiais e estilos mentais distintos, o cérebro de cada uma aprende a detectar perigo e buscar segurança por caminhos diferentes. Este espaço não existe para apontar culpados, mas para tornar visível o “software invisível” que entra em ação quando vocês estão cansados ou tensos.
+                </p>
+            </div>
+
+            <!-- Gráficos Lado a Lado -->
+            <div class="grid lg:grid-cols-2 gap-6">
+                <!-- Gráfico 1: Radar SVG Dinâmico -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300 mono">Gráfico 1 • Mapa de Sensibilidades (Ao Vivo)</span>
+                        <h3 class="text-xl font-bold text-white mt-1">Onde cada mente coloca sua energia sob tensão</h3>
+                        <p class="text-sm text-slate-300 mt-1">As áreas abaixo mudam automaticamente conforme o MBTI, a origem social e os transtornos da CID-10 escolhidos acima.</p>
+                    </div>
+
+                    <div class="w-full overflow-x-auto flex justify-center py-2">
+                        <svg viewBox="0 0 430 315" class="w-full max-w-md h-auto">
+                            <!-- Pentágonos de grade -->
+                            <polygon points="210,40 350,120 310,270 110,270 70,120" fill="none" stroke="#334155" stroke-width="1"/>
+                            <polygon points="210,83 303,137 277,237 143,237 117,137" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+                            <polygon points="210,127 257,153 243,203 177,203 163,153" fill="none" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
+
+                            <!-- Eixos -->
+                            <line x1="210" y1="170" x2="210" y2="40" stroke="#475569" stroke-width="1"/>
+                            <line x1="210" y1="170" x2="350" y2="120" stroke="#475569" stroke-width="1"/>
+                            <line x1="210" y1="170" x2="310" y2="270" stroke="#475569" stroke-width="1"/>
+                            <line x1="210" y1="170" x2="110" y2="270" stroke="#475569" stroke-width="1"/>
+                            <line x1="210" y1="170" x2="70" y2="120" stroke="#475569" stroke-width="1"/>
+
+                            <!-- Área Parceiro A -->
+                            <polygon id="radar-poly-a" points="210,48 340,125 235,205 118,262 145,145" fill="rgba(251, 191, 36, 0.25)" stroke="#fbbf24" stroke-width="3" style="transition: all 0.45s ease;"/>
+                            <!-- Área Parceiro B -->
+                            <polygon id="radar-poly-b" points="210,130 245,155 302,265 175,205 78,123" fill="rgba(167, 139, 250, 0.28)" stroke="#a78bfa" stroke-width="3" style="transition: all 0.45s ease;"/>
+
+                            <!-- Rótulos -->
+                            <text x="210" y="25" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Urgência Prática & Ação</text>
+                            <text x="358" y="118" text-anchor="start" fill="#fbbf24" font-size="11.5" font-weight="600">Expressão</text>
+                            <text x="358" y="133" text-anchor="start" fill="#94a3b8" font-size="10.5">(Falar Alto)</text>
+                            <text x="315" y="294" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700">Processar em Silêncio</text>
+                            <text x="105" y="294" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">Proteger Autonomia</text>
+                            <text x="64" y="115" text-anchor="end" fill="#a78bfa" font-size="11.5" font-weight="700">Certeza</text>
+                            <text x="64" y="130" text-anchor="end" fill="#cbd5e1" font-size="10.5">no Vínculo</text>
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4 justify-center text-sm border-t border-slate-800 pt-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-amber-400 inline-block"></span>
+                            <span id="radar-legend-a" class="text-slate-200 font-medium">Parceiro A (Origem Trabalhadora • ENTP)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-violet-400 inline-block"></span>
+                            <span id="radar-legend-b" class="text-slate-200 font-medium">Parceiro B (Origem Estável • INTP)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico 2: Efeito Gangorra no Tempo -->
+                <div class="glass-card rounded-2xl p-6 sm:p-7 space-y-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-violet-300 mono">Gráfico 2 • O Ritmo na Hora da Tensão</span>
+                        <h3 id="seesaw-title" class="text-xl font-bold text-white mt-1">Por que o tempo de cada um desencontra</h3>
+                        <p id="seesaw-subtitle" class="text-sm text-slate-300 mt-1">Quando um acelera para resolver logo e o outro precisa de silêncio para organizar o que sente, ambos podem achar que o outro está atacando ou se afastando.</p>
+                    </div>
+
+                    <div class="w-full py-3">
+                        <svg viewBox="0 0 440 230" class="w-full h-auto">
+                            <line x1="35" y1="190" x2="420" y2="190" stroke="#475569" stroke-width="1.5"/>
+                            <line x1="35" y1="25" x2="35" y2="190" stroke="#475569" stroke-width="1.5"/>
+                            <line x1="35" y1="108" x2="420" y2="108" stroke="#334155" stroke-width="1" stroke-dasharray="4,4"/>
+
+                            <!-- Zona de desencontro -->
+                            <rect x="135" y="30" width="145" height="158" rx="10" fill="rgba(244, 63, 94, 0.09)" stroke="rgba(244, 63, 94, 0.3)" stroke-dasharray="4,4"/>
+                            <text x="207" y="48" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Momento Mais Tenso</text>
+
+                            <!-- Curva A -->
+                            <path id="seesaw-curve-a" d="M 40 120 Q 120 35, 200 55 T 390 155" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" style="transition: all 0.45s ease;"/>
+                            <!-- Curva B -->
+                            <path id="seesaw-curve-b" d="M 40 115 Q 130 175, 210 165 T 390 75" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" style="transition: all 0.45s ease;"/>
+
+                            <text x="20" y="110" text-anchor="middle" fill="#94a3b8" font-size="10" transform="rotate(-90 20 110)">Vontade de Falar</text>
+                            <text x="65" y="210" fill="#94a3b8" font-size="11">Começo</text>
+                            <text x="207" y="210" text-anchor="middle" fill="#fda4af" font-size="11">Pico da Tensão</text>
+                            <text x="385" y="210" text-anchor="end" fill="#6ee7b7" font-size="11">Após Pausa Segura</text>
+                        </svg>
+                    </div>
+
+                    <div id="seesaw-tip" class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-sm text-emerald-100">
+                        <strong>O Segredo:</strong> Uma pausa combinada de 15 a 20 minutos (com promessa clara de voltar) permite que os dois se encontrem no meio, com calma.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ciência Mundial Traduzida -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-300 mono">Estudos Explicados de Forma Simples • Harvard • Yale • Columbia • Univ. de Washington</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">Como a nossa história de vida muda o jeito que a gente reage</h3>
+                </div>
+                <div class="grid md:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                        <div class="text-xs font-bold text-amber-300 mono">HARVARD • MULLAINATHAN & SHAFIR</div>
+                        <h4 class="font-bold text-white text-lg">A Cabeça Cheia de Quem Precisa Resolver Tudo</h4>
+                        <p class="text-slate-300 text-sm sm:text-base">Quem cresceu lidando com contas apertadas e imprevistos aprende a ficar sempre alerta para resolver problemas práticos. Para essa pessoa, resolver rápido é uma das maiores provas de amor e cuidado.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                        <div class="text-xs font-bold text-violet-300 mono">COLUMBIA • SUNIYA LUTHAR</div>
+                        <h4 class="font-bold text-white text-lg">As Pressões Silenciosas de Quem Teve Estabilidade</h4>
+                        <p class="text-slate-300 text-sm sm:text-base">Ter conforto material não impede ninguém de sentir solidão, medo de falhar ou dor emocional. Muitas pessoas de origem estável sentem culpa por sofrerem mesmo tendo uma vida confortável.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                        <div class="text-xs font-bold text-sky-300 mono">YALE / APA • MICHAEL KRAUS</div>
+                        <h4 class="font-bold text-white text-lg">Dois Jeitos Diferentes de Falar na Hora do Conflito</h4>
+                        <p class="text-slate-300 text-sm sm:text-base">Famílias mais populares costumam valorizar falar na lata e resolver na hora; famílias mais ricas costumam valorizar falar baixo e conter as emoções. Um jeito pode parecer grosso para um, e o outro pode parecer frio para o outro.</p>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-2">
+                        <div class="text-xs font-bold text-emerald-300 mono">UNIV. DE WASHINGTON • MARSHA LINEHAN</div>
+                        <h4 class="font-bold text-white text-lg">Acolher Primeiro, Resolver Depois</h4>
+                        <p class="text-slate-300 text-sm sm:text-base">Quando alguém está muito assustado ou magoado, explicações lógicas não acalmam na hora. O que acalma é ouvir primeiro: “Eu vejo que isso doeu em você e estou aqui do seu lado”. Só depois a mente consegue pensar junto.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 2: SIMULADOR DE 6 SITUAÇÕES COTIDIANAS                          -->
+        <!-- =================================================================== -->
+        <section id="sec-simulador" class="tab-section hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 mono">Exercício Prático • Adaptado aos Perfis Escolhidos</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">6 Situações do Dia a Dia do Casal</h2>
+                    <p id="sim-intro-desc" class="text-slate-300 text-base mt-1">Em cada situação abaixo, escolham como o <strong>Parceiro A</strong> e o <strong>Parceiro B</strong> costumam reagir no piloto automático para ver a tradução do mal-entendido.</p>
+                </div>
+                <div class="w-full md:w-64 shrink-0 bg-slate-900/90 p-4 rounded-xl border border-slate-800">
+                    <div class="flex justify-between text-xs font-bold text-slate-300 mb-1.5 mono">
+                        <span>PROGRESSO</span>
+                        <span id="sim-progress-text">0 / 6 concluídos</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="sim-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-violet-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scenarios-container" class="space-y-6"></div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 3: TERMÔMETRO DE GATILHOS EM TEMPO REAL                         -->
+        <!-- =================================================================== -->
+        <section id="sec-termometro" class="tab-section hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-300 mono">Checagem Rápida de Hoje • Adaptada ao Casal</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Termômetro de Tensão do Dia</h2>
+                    <p class="text-slate-300 text-base mt-1">Ajustem as barras conforme o dia de <strong>hoje</strong> antes de começar uma conversa séria.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-5 bg-slate-900/70 p-5 rounded-2xl border border-slate-800">
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                <span id="label-t1" class="text-slate-200">😴 Cansaço físico / Pouco sono (nos dois)</span>
+                                <span id="val-t1" class="mono text-indigo-300 font-bold">5/10</span>
+                            </div>
+                            <input type="range" id="slider-t1" min="1" max="10" value="5" oninput="updateThermometer()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                <span id="label-t2" class="text-amber-200">💼 Peso do dia / Alerta interno (Parceiro A)</span>
+                                <span id="val-t2" class="mono text-amber-300 font-bold">6/10</span>
+                            </div>
+                            <input type="range" id="slider-t2" min="1" max="10" value="6" oninput="updateThermometer()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                <span id="label-t3" class="text-violet-200">💜 Sensibilidade emocional / Insegurança (Parceiro B)</span>
+                                <span id="val-t3" class="mono text-violet-300 font-bold">6/10</span>
+                            </div>
+                            <input type="range" id="slider-t3" min="1" max="10" value="6" oninput="updateThermometer()" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                <span id="label-t4" class="text-sky-200">⚡ Cabeça cheia / Muita coisa ao mesmo tempo</span>
+                                <span id="val-t4" class="mono text-sky-300 font-bold">5/10</span>
+                            </div>
+                            <input type="range" id="slider-t4" min="1" max="10" value="5" oninput="updateThermometer()" class="w-full">
+                        </div>
+                    </div>
+
+                    <div id="thermometer-output" class="p-6 rounded-2xl border flex flex-col justify-between space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 4: ENTENDER UMA BRIGA DA SEMANA                                 -->
+        <!-- =================================================================== -->
+        <section id="sec-desmontador" class="tab-section hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-300 mono">Raio-X Gentil • Sem Apontar Culpados</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Entendendo uma Briga ou Mal-Entendido Recente</h2>
+                    <p class="text-slate-300 text-base mt-1">Escolham os 4 pontos abaixo para ver quanto da discussão veio do cansaço, da história de vida, do jeito de pensar e do medo de se machucar.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">1. O que acendeu a tensão?</label>
+                        <select id="dbt-trigger" onchange="runDbtDeconstructor()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-indigo-400">
+                            <option value="silencio">Demora para responder ou silêncio em assunto sério</option>
+                            <option value="tom">Jeito direto demais, ironia ou fala muito rápida</option>
+                            <option value="dinheiro">Conversa sobre dinheiro, lazer, contas ou rotina</option>
+                            <option value="planos">Mudança de planos de última hora ou cancelamento</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-2">2. Como estava o cansaço no dia?</label>
+                        <select id="dbt-fatigue" onchange="runDbtDeconstructor()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-indigo-400">
+                            <option value="baixo">Baixo (estávamos descansados)</option>
+                            <option value="medio" selected>Médio (dia corrido de trabalho ou estudos)</option>
+                            <option value="alto">Alto (muito cansaço, fome, pouco sono ou semana pesada)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="dbt-label-a" class="block text-sm font-bold text-amber-300 mb-2">3. O que passou pela cabeça do Parceiro A?</label>
+                        <select id="dbt-thought-a" onchange="runDbtDeconstructor()" class="w-full bg-slate-900 border border-amber-500/30 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-amber-400">
+                            <option value="controle">“Estão tentando me controlar ou cobrar perfeição”</option>
+                            <option value="frieza">“Esse silêncio parece desprezo ou falta de parceria”</option>
+                            <option value="sozinho">“Estou carregando tudo nas costas sozinho”</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="dbt-label-b" class="block text-sm font-bold text-violet-300 mb-2">4. O que passou pela cabeça do Parceiro B?</label>
+                        <select id="dbt-thought-b" onchange="runDbtDeconstructor()" class="w-full bg-slate-900 border border-violet-500/30 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-violet-400">
+                            <option value="abandono">“Ele está cansado de mim e vai se afastar”</option>
+                            <option value="ataque">“Esse tom forte significa que está com raiva de mim”</option>
+                            <option value="culpa">“Eu sou um peso e nunca consigo ajudar direito”</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="dbt-result" class="p-6 rounded-2xl bg-slate-950/75 border border-slate-800 space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 5: DIAS SEM ENERGIA NOS DOIS                                    -->
+        <!-- =================================================================== -->
+        <section id="sec-baixaenergia" class="tab-section hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 mono">Cuidado Sem Cobrança • Estar Junto Sem Peso</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Guia para Dias em que os Dois Estão Sem Energia</h2>
+                    <p class="text-slate-300 text-base mt-1">Quando o cansaço ou a tristeza batem nos dois ao mesmo tempo, o segredo é trocar a obrigação de “conversar super bem” por <strong>companhia leve e sem esforço</strong>.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="partner-a-card p-5 rounded-2xl space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span id="bat-label-a" class="font-bold text-amber-300">🔋 Energia de Hoje — Parceiro A</span>
+                            <span id="bat-val-a" class="mono font-extrabold text-amber-200 text-lg">30%</span>
+                        </div>
+                        <input type="range" id="bat-slider-a" min="5" max="100" step="5" value="30" oninput="updateDoubleDepressionProtocol()" class="w-full">
+                    </div>
+
+                    <div class="partner-b-card p-5 rounded-2xl space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span id="bat-label-b" class="font-bold text-violet-300">🔋 Energia de Hoje — Parceiro B</span>
+                            <span id="bat-val-b" class="mono font-extrabold text-violet-200 text-lg">25%</span>
+                        </div>
+                        <input type="range" id="bat-slider-b" min="5" max="100" step="5" value="25" oninput="updateDoubleDepressionProtocol()" class="w-full">
+                    </div>
+                </div>
+
+                <div id="double-dep-output" class="p-6 rounded-2xl bg-slate-900/80 border border-indigo-500/30 space-y-4"></div>
+
+                <!-- Cardápio de Companhia Sem Esforço -->
+                <div class="space-y-3">
+                    <h3 class="text-lg font-bold text-white">🛋️ Ideias de Companhia Sem Esforço (Personalizadas para Vocês)</h3>
+                    <div id="low-energy-menu" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 6: PAUSA SEGURA EM 3 MINUTOS                                    -->
+        <!-- =================================================================== -->
+        <section id="sec-sos" class="tab-section hidden space-y-6 fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-300 mono">Cartões de Apoio Rápido • Gerados para os Perfis Atuais</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Pausa Segura de 3 Minutos</h2>
+                        <p class="text-slate-300 text-base mt-1">Os cartões abaixo são atualizados automaticamente conforme o MBTI e a CID-10 de cada parceiro. Quando travar ou acelerar demais, copie a mensagem pronta e envie no WhatsApp.</p>
+                    </div>
+
+                    <!-- Timer de 3 minutos -->
+                    <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-4 flex items-center gap-4 shrink-0">
+                        <div>
+                            <div class="text-xs text-slate-400 mono uppercase">Relógio de Pausa</div>
+                            <div id="sos-timer-display" class="text-2xl font-extrabold text-emerald-300 mono">03:00</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="startSosTimer()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all">▶ Iniciar</button>
+                            <button type="button" onclick="resetSosTimer()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all">↺</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sos-buttons-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <div id="sos-detail-card" class="p-6 rounded-2xl bg-slate-950/80 border border-indigo-500/35 space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ABA 7: ACORDOS DE ORIGEM & DECODIFICADOR DE FRASES                  -->
+        <!-- =================================================================== -->
+        <section id="sec-classe" class="tab-section hidden space-y-8 fade-in">
+            <!-- 4 Zonas de Fricção -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 mono">Convivência & Dinheiro • Adaptado ao Perfil de Vocês</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">Guia Prático para Diferenças de Origem & Rotina</h2>
+                    <p id="class-intro-text" class="text-slate-300 text-base mt-1">Veja o que cada um costuma sentir em silêncio nos 4 assuntos mais sensíveis do dia a dia.</p>
+                </div>
+                <div id="class-topics-container" class="grid md:grid-cols-2 gap-5"></div>
+            </div>
+
+            <!-- Construtor de Contrato de Dignidade -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">📜 Nosso Acordo de Respeito & Cuidado</h3>
+                        <p class="text-sm text-slate-300">Marquem os combinados que fazem sentido para vocês e copiem o texto pronto.</p>
+                    </div>
+                    <button type="button" onclick="copyHabitusContract()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition-all shrink-0">
+                        📋 Copiar Acordo
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-3" id="habitus-checklist"></div>
+
+                <div id="habitus-contract-preview" class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-slate-300 whitespace-pre-line"></div>
+            </div>
+
+            <!-- Decodificador Simultâneo de Frases -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300 mono">Tradução de Frases • Atualizada Conforme os Perfis</span>
+                    <h3 class="text-xl font-bold text-white mt-1">O que foi dito × O que o medo ouviu × O que realmente significa</h3>
+                </div>
+                <div id="decoder-container" class="space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // ESTADO GLOBAL, SALVAMENTO AUTOMÁTICO & UTILITÁRIOS
+        // =========================================================================
+        const STORAGE_KEY = 'guia_casal_perfis_v2';
+        let humanLensActive = true;
+        let studioOpen = true;
+        const selectedAnswers = {};
+        let sosTimerInterval = null;
+        let sosSecondsLeft = 180;
+        let activeSosId = "a1";
+        let currentScenarios = [];
+        let currentSosCards = [];
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.innerText = msg;
+            box.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+        }
+
+        function flashAutoSaveBadge() {
+            const badge = document.getElementById('autosave-indicator');
+            if (!badge) return;
+            badge.innerText = "✓ Salvo agora";
+            badge.classList.add('bg-emerald-500/30', 'text-white');
+            clearTimeout(window.__saveBadgeTimer);
+            window.__saveBadgeTimer = setTimeout(() => {
+                badge.innerText = "✓ Salvo automaticamente";
+                badge.classList.remove('bg-emerald-500/30', 'text-white');
+            }, 1500);
+        }
+
+        function copyTextSafe(text, successMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg || "Copiado com sucesso!");
+            } catch (err) {
+                showToast("Não foi possível copiar automaticamente.");
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-btn-active'));
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            const targetBtn = document.getElementById(`tab-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+            if (targetBtn) targetBtn.classList.add('tab-btn-active');
+        }
+
+        // =========================================================================
+        // BANCO DE DADOS COMPLETO: 16 TIPOS DE PERSONALIDADE MBTI (LINGUAGEM SIMPLES)
+        // =========================================================================
+        const MBTI_DB = [
+            { code: "ENTP", name: "Inovador / Criativo", group: "Analistas", stack: "Ne • Ti • Fe • Si", style: "Pensa falando em voz alta, vê vários caminhos ao mesmo tempo e usa humor ou debate para aliviar a tensão.", need: "Liberdade para pensar junto, franqueza direta e saber que discutir ideias não significa brigar.", v: [80, 92, 35, 85, 45] },
+            { code: "INTP", name: "Lógico / Reflexivo", group: "Analistas", stack: "Ti • Ne • Si • Fe", style: "Precisa de silêncio para organizar a mente antes de falar; busca entender tudo com calma e trava com pressão súbita.", need: "Tempo para pensar sem pressa e sinais claros de que o relacionamento está bem.", v: [42, 32, 92, 72, 55] },
+            { code: "ENTJ", name: "Estrategista / Direto", group: "Analistas", stack: "Te • Ni • Se • Fi", style: "Fala de forma objetiva, vai direto ao ponto e mostra carinho resolvendo problemas de verdade.", need: "Honestidade sem rodeios, clareza nos combinados e parceria ativa.", v: [92, 85, 35, 80, 40] },
+            { code: "INTJ", name: "Planejador / Reservado", group: "Analistas", stack: "Ni • Te • Fi • Se", style: "Quieto, observador e focado em soluções duradouras; demonstra amor cuidando do futuro do casal.", need: "Espaço para refletir, respeito à sua independência e conversas sinceras.", v: [68, 30, 90, 88, 38] },
+            { code: "ENFP", name: "Entusiasta / Afetuoso", group: "Diplomatas", stack: "Ne • Fi • Te • Si", style: "Expressivo, caloroso e cheio de ideias; fala com o coração aberto e busca conexão viva.", need: "Ser ouvido com carinho, sentir que suas emoções importam e evitar frieza.", v: [55, 90, 40, 75, 82] },
+            { code: "INFP", name: "Sensível / Acolhedor", group: "Diplomatas", stack: "Fi • Ne • Si • Te", style: "Muito empático e atento aos sentimentos; fecha-se quando sente um tom de voz duro ou ríspido.", need: "Gentileza no tom de voz, paciência e um espaço seguro para se abrir no seu ritmo.", v: [35, 35, 88, 70, 85] },
+            { code: "ENFJ", name: "Acolhedor / Comunicativo", group: "Diplomatas", stack: "Fe • Ni • Se • Ti", style: "Atento ao clima do casal, fala com carinho e faz de tudo para ver o parceiro bem.", need: "Sentir que o cuidado é recíproco, ser valorizado e conversar abertamente.", v: [65, 88, 32, 42, 92] },
+            { code: "INFJ", name: "Conselheiro / Profundo", group: "Diplomatas", stack: "Ni • Fe • Ti • Se", style: "Percebe detalhes emocionais rapidamente, mas guarda muita coisa para si até ficar esgotado.", need: "Calma para conversar, sinceridade afetiva e não precisar adivinhar o que o outro sente.", v: [48, 38, 86, 60, 84] },
+            { code: "ESTP", name: "Prático / Espontâneo", group: "Exploradores", stack: "Se • Ti • Fe • Ni", style: "Focado no presente e na ação; prefere resolver as coisas na prática do que ficar horas teorizando.", need: "Leveza, sinceridade direta e liberdade para agir sem burocracia.", v: [90, 86, 30, 84, 42] },
+            { code: "ISTP", name: "Calmo / Resolutivo", group: "Exploradores", stack: "Ti • Se • Ni • Fe", style: "Fala pouco, age muito; mostra amor consertando e resolvendo coisas práticas sem fazer alarde.", need: "Espaço para respirar em momentos tensos e conversas diretas sem drama.", v: [78, 28, 90, 92, 35] },
+            { code: "ESFP", name: "Alegre / Presente", group: "Exploradores", stack: "Se • Fi • Te • Ni", style: "Carinhoso, aberto e expressivo; traz calor humano e prefere resolver mágoas rápido.", need: "Presença de verdade, demonstrações claras de afeto e clima leve.", v: [65, 90, 28, 52, 82] },
+            { code: "ISFP", name: "Gentil / Reservado", group: "Exploradores", stack: "Fi • Se • Ni • Te", style: "Carinhoso nos pequenos gestos e sensível a brigas; prefere paz e evita confrontos pesados.", need: "Suavidade na fala, respeito ao seu silêncio e aceitação do seu jeito.", v: [45, 32, 86, 74, 72] },
+            { code: "ESTJ", name: "Organizador / Firme", group: "Sentinelas", stack: "Te • Si • Ne • Fi", style: "Claro, responsável e comprometido com o que combina; gosta de deixar tudo bem resolvido.", need: "Cumprimento dos combinados, objetividade e respeito mútuo.", v: [94, 80, 35, 65, 50] },
+            { code: "ISTJ", name: "Constante / Leal", group: "Sentinelas", stack: "Si • Te • Fi • Ne", style: "Fiel, organizado e reservado; demonstra amor estando sempre presente e cumprindo sua palavra.", need: "Previsibilidade, tempo para absorver mudanças e conversas calmas.", v: [82, 30, 86, 75, 48] },
+            { code: "ESFJ", name: "Cuidador / Dedicado", group: "Sentinelas", stack: "Fe • Si • Ne • Ti", style: "Muito atencioso, comunicativo e focado no bem-estar e na harmonia do dia a dia.", need: "Reconhecimento sincero, segurança no relacionamento e conversas afetuosas.", v: [70, 86, 30, 38, 90] },
+            { code: "ISFJ", name: "Protetor / Paciente", group: "Sentinelas", stack: "Si • Fe • Ti • Ne", style: "Cuidadoso e dedicado; muitas vezes engole incômodos em silêncio para não gerar briga.", need: "Gratidão genuína, ambiente tranquilo e espaço seguro para dizer quando algo incomoda.", v: [62, 36, 82, 48, 84] }
+        ];
+
+        // =========================================================================
+        // BANCO DE DADOS DO CAPÍTULO V DA CID-10 (F00–F99) — TRADUZIDO PARA O DIA A DIA
+        // =========================================================================
+        const CID10_CHAPTER_V = [
+            { code: "F06.3", name: "Transtornos do humor orgânicos", group: "F00–F09 Orgânicos", domain: "humor", human: "Mudanças de humor por questão física", impact: "O humor oscila por causas do próprio corpo e pede paciência e cuidado médico." },
+            { code: "F06.4", name: "Transtorno da ansiedade orgânico", group: "F00–F09 Orgânicos", domain: "ansiedade", human: "Ansiedade causada por condição física", impact: "O corpo dispara sinais de nervosismo mesmo quando está tudo bem entre o casal." },
+            { code: "F06.6", name: "Labilidade emocional orgânica", group: "F00–F09 Orgânicos", domain: "vinculo", human: "Emoções muito à flor da pele (origem física)", impact: "Choro, cansaço ou irritação aparecem rápido e sem aviso." },
+            { code: "F06.7", name: "Transtorno cognitivo leve", group: "F00–F09 Orgânicos", domain: "neuro", human: "Cansaço mental e esquecimentos frequentes", impact: "Esquecer recados ou perder o fio da conversa é cansaço mental, não falta de interesse." },
+            { code: "F07.0", name: "Transtorno orgânico da personalidade", group: "F00–F09 Orgânicos", domain: "impulso", human: "Mudança no jeito de reagir após condição neurológica", impact: "Mais dificuldade para segurar impulsos ou emoções fortes." },
+            { code: "F07.2", name: "Síndrome pós-traumática (craniana)", group: "F00–F09 Orgânicos", domain: "ansiedade", human: "Sensibilidade alta a estresse e barulho", impact: "Dor de cabeça, cansaço e irritação aparecem mais rápido em ambientes barulhentos." },
+
+            { code: "F10.2", name: "Síndrome de dependência de álcool", group: "F10–F19 Substâncias", domain: "substancia", human: "Relação difícil ou dependência com álcool", impact: "Pode gerar desgaste de confiança e oscilações de humor; exige limites claros e apoio." },
+            { code: "F12.2", name: "Dependência / uso nocivo de canabinóides", group: "F10–F19 Substâncias", domain: "substancia", human: "Uso frequente de cannabis para aliviar tensões", impact: "Pode anestesiar conversas difíceis ou gerar afastamento em momentos importantes." },
+            { code: "F13.2", name: "Dependência de sedativos e hipnóticos", group: "F10–F19 Substâncias", domain: "substancia", human: "Dependência de remédios para acalmar/dormir", impact: "Pode deixar a pessoa mais apagada emocionalmente ou irritada quando tenta reduzir." },
+            { code: "F14.2", name: "Dependência / uso nocivo de cocaína", group: "F10–F19 Substâncias", domain: "substancia", human: "Uso de estimulantes fortes", impact: "Gera altos e baixos bruscos de energia, desconfiança e desgaste na relação." },
+            { code: "F15.1", name: "Uso nocivo de estimulantes / cafeína", group: "F10–F19 Substâncias", domain: "substancia", human: "Excesso de estimulantes ou cafeína", impact: "Deixa o corpo mais agitado, piora o sono e encurta a paciência nas conversas." },
+            { code: "F17.2", name: "Síndrome de dependência de fumo/nicotina", group: "F10–F19 Substâncias", domain: "substancia", human: "Dependência de cigarro/nicotina", impact: "Gera irritação nos momentos sem fumar e pode causar atritos de rotina." },
+            { code: "F19.2", name: "Dependência de múltiplas substâncias", group: "F10–F19 Substâncias", domain: "substancia", human: "Uso combinado de substâncias", impact: "Traz imprevisibilidade emocional e precisa de rede de apoio e acordos firmes." },
+
+            { code: "F20", name: "Esquizofrenia (paranóide, residual, indiferenciada)", group: "F20–F29 Espectro Psicótico", domain: "percepcao", human: "Sensibilidade intensa na forma de perceber a realidade", impact: "Pode gerar desconfiança ou sobrecarga com estímulos; ambientes calmos e previsíveis ajudam muito." },
+            { code: "F21", name: "Transtorno esquizotípico", group: "F20–F29 Espectro Psicótico", domain: "percepcao", human: "Jeito muito singular de pensar e receio social", impact: "Desconforto em grupos e tendência a achar sentidos escondidos em frases simples." },
+            { code: "F22.0", name: "Transtorno delirante persistente", group: "F20–F29 Espectro Psicótico", domain: "percepcao", human: "Desconfianças ou ciúmes muito difíceis de aliviar", impact: "Discutir de frente costuma aumentar o medo; calma e apoio profissional são essenciais." },
+            { code: "F23", name: "Transtorno psicótico agudo e transitório", group: "F20–F29 Espectro Psicótico", domain: "percepcao", human: "Crises passageiras de confusão sob estresse extremo", impact: "Em picos de pressão, a percepção se embaralha e a pessoa precisa de segurança imediata." },
+            { code: "F25", name: "Transtorno esquizoafetivo", group: "F20–F29 Espectro Psicótico", domain: "percepcao", human: "Altos e baixos de humor junto com alterações na percepção", impact: "Mistura variações fortes de energia com momentos de leitura distorcida do ambiente." },
+
+            { code: "F30.0", name: "Hipomania", group: "F30–F39 Humor", domain: "humor", human: "Fases de energia muito alta e fala acelerada", impact: "Muitas ideias ao mesmo tempo, pouco sono e impaciência com ritmos mais devagar." },
+            { code: "F31", name: "Transtorno afetivo bipolar (Tipo I)", group: "F30–F39 Humor", domain: "humor", human: "Alternância forte entre picos de energia e esgotamento", impact: "Mudanças grandes de ritmo que podem surpreender o parceiro se não forem combinadas antes." },
+            { code: "F31.8", name: "Transtorno afetivo bipolar II", group: "F30–F39 Humor", domain: "humor", human: "Ciclos entre períodos de animação intensa e tristeza profunda", impact: "Alterna fases muito ativas com dias de quase nenhuma energia para sair ou conversar." },
+            { code: "F32", name: "Episódio depressivo (leve, moderado ou grave)", group: "F30–F39 Humor", domain: "humor", human: "Cansaço profundo e tristeza (Depressão)", impact: "Falta de energia, menos vontade de falar e culpa — muitas vezes confundidos com falta de amor." },
+            { code: "F33", name: "Transtorno depressivo recorrente", group: "F30–F39 Humor", domain: "humor", human: "Fases que voltam de baixa energia e desânimo", impact: "Períodos de peso emocional que voltam de tempos em tempos e pedem carinho sem cobrança." },
+            { code: "F34.0", name: "Ciclotimia", group: "F30–F39 Humor", domain: "humor", human: "Altos e baixos frequentes de humor", impact: "O ânimo muda com facilidade, o que pode deixar o parceiro tentando adivinhar o clima." },
+            { code: "F34.1", name: "Distimia (Depressão persistente)", group: "F30–F39 Humor", domain: "humor", human: "Cansaço emocional constante de longa duração", impact: "Sensação contínua de bateria baixa e pessimismo, mesmo nos dias comuns." },
+
+            { code: "F40.0", name: "Agorafobia", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Medo de lugares cheios ou longe de casa", impact: "Sair para certos lugares exige preparo prévio e respeito ao limite de conforto." },
+            { code: "F40.1", name: "Fobias sociais (Ansiedade Social)", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Medo forte de ser julgado por outras pessoas", impact: "Eventos de família ou festas cansam muito; não é má vontade com as pessoas do parceiro." },
+            { code: "F40.2", name: "Fobias específicas (isoladas)", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Medo muito intenso de situações específicas", impact: "Precisa ser respeitado sem brincadeiras ou pressão para enfrentar à força." },
+            { code: "F41.0", name: "Transtorno de pânico", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Crises repentinas de medo forte e coração disparado", impact: "O corpo entra em alarme súbito; voz calma e presença tranquila ajudam a passar." },
+            { code: "F41.1", name: "Ansiedade generalizada (TAG)", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Mente sempre preocupada e em estado de alerta", impact: "Fica antecipando problemas o tempo todo e se acalma quando há clareza e previsibilidade." },
+            { code: "F41.2", name: "Transtorno misto ansioso e depressivo", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Cabeça acelerada junto com corpo exausto", impact: "Mistura preocupação constante com falta de forças para resolver ou conversar." },
+            { code: "F42", name: "Transtorno obsessivo-compulsivo (TOC)", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Pensamentos repetitivos e necessidade de conferir tudo", impact: "Dúvidas insistentes e rituais para aliviar a angústia; interromper de forma brusca gera estresse." },
+            { code: "F42.0", name: "TOC com predominância de ruminações", group: "F40–F48 Ansiedade & Estresse", domain: "ansiedade", human: "Pensamentos presos em repetição e muita dúvida", impact: "A pessoa repassa o mesmo assunto muitas vezes buscando alívio para a insegurança." },
+            { code: "F43.0", name: "Reação aguda ao estresse", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Choque emocional logo após um susto ou crise", impact: "A pessoa fica atordoada, quieta demais ou muito agitada após um evento pesado." },
+            { code: "F43.1", name: "Estado de estresse pós-traumático (TEPT / TEPT-C)", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Corpo em modo de proteção por marcas do passado", impact: "Tons de voz duros ou sensação de controle disparam defesa rápida para se proteger." },
+            { code: "F43.2", name: "Transtornos de adaptação", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Dificuldade emocional diante de grandes mudanças", impact: "Mudanças de emprego, casa ou finanças deixam a pessoa mais sensível por um período." },
+            { code: "F44", name: "Transtornos dissociativos", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Desligamento automático quando a emoção pesa demais", impact: "Em brigas intensas, a mente 'sai do ar' para se proteger, podendo parecer frieza." },
+            { code: "F44.8", name: "Transtorno dissociativo de identidade / outros", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Mudanças bruscas de estado emocional como proteção", impact: "Reações muito diferentes em momentos de estresse que pedem calma e segurança." },
+            { code: "F45.0", name: "Transtorno de somatização", group: "F40–F48 Ansiedade & Estresse", domain: "somatico", human: "Estresse emocional que vira dor física real", impact: "Dores de cabeça, estômago ou cansaço físico reais que merecem acolhimento." },
+            { code: "F45.2", name: "Transtorno hipocondríaco / Dismorfofobia", group: "F40–F48 Ansiedade & Estresse", domain: "somatico", human: "Preocupação constante com a saúde ou aparência", impact: "Muita sensibilidade a comentários sobre o corpo e busca frequente por tranquilidade." },
+            { code: "F48.0", name: "Neurastenia (Síndrome de fadiga mental)", group: "F40–F48 Ansiedade & Estresse", domain: "somatico", human: "Cansaço extremo depois de pensar ou trabalhar muito", impact: "A bateria acaba muito rápido e a pessoa fica sem paciência após dias corridos." },
+            { code: "F48.1", name: "Síndrome de despersonalização-desrealização", group: "F40–F48 Ansiedade & Estresse", domain: "trauma", human: "Sensação de estar no piloto automático ou distante", impact: "Parece que o mundo ficou distante; o parceiro pode achar que é desinteresse, mas é proteção." },
+
+            { code: "F50.0", name: "Anorexia nervosa", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Controle rígido e sofrimento com comida e peso", impact: "Comentários sobre corpo ou refeições machucam facilmente; precisa de muito tato." },
+            { code: "F50.2", name: "Bulimia nervosa", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Ciclos de comer sob estresse seguidos de culpa", impact: "Vergonha guardada em segredo e oscilação emocional em momentos de tensão." },
+            { code: "F50.4", name: "Hiperfagia associada a distúrbios psicológicos", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Usar comida para aliviar estresse ou tristeza", impact: "Gera autocrítica depois; acolhimento sem julgamento ajuda muito mais do que cobrança." },
+            { code: "F51.0", name: "Insônia não-orgânica", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Dificuldade frequente para dormir bem", impact: "Dormir mal tira a paciência e deixa qualquer assunto pequeno parecer gigante no dia seguinte." },
+            { code: "F51.1", name: "Hipersonia não-orgânica", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Sono excessivo por cansaço emocional", impact: "Dormir muitas horas é uma forma de o corpo se recuperar, não preguiça ou fuga do parceiro." },
+            { code: "F51.5", name: "Pesadelos recorrentes", group: "F50–F59 Sono & Corpo", domain: "trauma", human: "Noites agitadas por sonhos angustiantes", impact: "Faz a pessoa acordar já assustada ou sem energia logo cedo." },
+            { code: "F52.0", name: "Ausência ou perda do desejo sexual", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Diminuição da vontade sexual por estresse ou emoção", impact: "Pode ser confundida com falta de amor ou atração, quando na verdade é cansaço ou bloqueio." },
+            { code: "F52.1", name: "Aversão sexual e ausência de prazer", group: "F50–F59 Sono & Corpo", domain: "somatico", human: "Bloqueio ou ansiedade na intimidade", impact: "Pede conversa delicada, zero pressão e respeito total ao tempo de cada um." },
+            { code: "F53.0", name: "Transtorno mental associado ao puerpério (Pós-parto)", group: "F50–F59 Sono & Corpo", domain: "humor", human: "Sensibilidade e esgotamento no pós-parto", impact: "Fase muito delicada que exige apoio prático real e acolhimento constante." },
+
+            { code: "F60.0", name: "Personalidade paranóica", group: "F60–F69 Jeito de Se Relacionar", domain: "autonomia", human: "Desconfiança constante como forma de se proteger", impact: "Lê segundas intenções em frases simples; clareza total e paciência ajudam a acalmar." },
+            { code: "F60.1", name: "Personalidade esquizóide", group: "F60–F69 Jeito de Se Relacionar", domain: "autonomia", human: "Grande necessidade de ficar sozinho e quieto", impact: "Fala pouco sobre sentimentos e precisa de bastante espaço próprio sem que isso seja falta de carinho." },
+            { code: "F60.2", name: "Personalidade dissocial (Antissocial)", group: "F60–F69 Jeito de Se Relacionar", domain: "impulso", human: "Pouca paciência com regras e reação impulsiva", impact: "Dificuldade em se colocar no lugar do outro; exige combinados muito claros e firmes." },
+            { code: "F60.3", name: "Personalidade com instabilidade emocional (Borderline)", group: "F60–F69 Jeito de Se Relacionar", domain: "vinculo", human: "Coração muito sensível ao medo de ser deixado", impact: "Qualquer sinal de distância dói intensamente e gera busca urgente por certeza de amor." },
+            { code: "F60.4", name: "Personalidade histriônica", group: "F60–F69 Jeito de Se Relacionar", domain: "vinculo", human: "Jeito muito expressivo e necessidade de atenção", impact: "Fala com mais intensidade quando sente que não está sendo notado ou ouvido." },
+            { code: "F60.5", name: "Personalidade anancástica (Obsessivo-Compulsiva)", group: "F60–F69 Jeito de Se Relacionar", domain: "autonomia", human: "Perfeccionismo forte e apego a regras", impact: "Dificuldade em improvisar ou deixar o outro fazer do próprio jeito por medo de dar errado." },
+            { code: "F60.6", name: "Personalidade ansiosa [esquiva]", group: "F60–F69 Jeito de Se Relacionar", domain: "vinculo", human: "Medo grande de crítica ou de não ser bom o bastante", impact: "Evita conversas difíceis e se fecha antes mesmo de ouvir, com medo de ser rejeitado." },
+            { code: "F60.7", name: "Personalidade dependente", group: "F60–F69 Jeito de Se Relacionar", domain: "vinculo", human: "Medo de decidir sozinho e busca forte de apoio", impact: "Tem dificuldade em dizer 'não' por medo de desagradar ou perder o parceiro." },
+            { code: "F60.8", name: "Outros transtornos da personalidade (Narcisista / Passivo-agressiva)", group: "F60–F69 Jeito de Se Relacionar", domain: "autonomia", human: "Autoestima sensível a críticas ou comunicação indireta", impact: "Fica muito na defensiva diante de críticas ou demonstra chateação de forma indireta." },
+            { code: "F61", name: "Transtornos mistos da personalidade", group: "F60–F69 Jeito de Se Relacionar", domain: "vinculo", human: "Mistura de defesas emocionais nos relacionamentos", impact: "Alterna entre querer muito controle, se fechar ou sentir insegurança no vínculo." },
+            { code: "F62.0", name: "Modificação duradoura da personalidade após trauma (TEPT-C)", group: "F60–F69 Jeito de Se Relacionar", domain: "trauma", human: "Alerta constante após viver situações muito difíceis", impact: "Sensação contínua de precisar se defender e proteger a própria liberdade." },
+            { code: "F63.0", name: "Jogo patológico", group: "F60–F69 Jeito de Se Relacionar", domain: "impulso", human: "Dificuldade em parar com jogos ou apostas", impact: "Causa estresse financeiro e quebra de confiança; precisa de transparência e ajuda." },
+            { code: "F63.3", name: "Tricotilomania", group: "F60–F69 Jeito de Se Relacionar", domain: "impulso", human: "Hábito repetitivo para aliviar tensão interna", impact: "Sinal silencioso de ansiedade alta que pede carinho, nunca bronca." },
+            { code: "F63.8", name: "Transtorno explosivo intermitente", group: "F60–F69 Jeito de Se Relacionar", domain: "impulso", human: "Explosões rápidas de raiva seguidas de arrependimento", impact: "Picos curtos e fortes de irritação; sair do ambiente por alguns minutos é regra de ouro." },
+
+            { code: "F80", name: "Transtornos do desenvolvimento da fala e linguagem", group: "F80–F89 Neurodesenvolvimento", domain: "neuro", human: "Ritmo próprio para organizar e expressar palavras", impact: "Pressa ou pressão para responder rápido dificultam encontrar as palavras certas." },
+            { code: "F81.0", name: "Transtorno específico de leitura (Dislexia)", group: "F80–F89 Neurodesenvolvimento", domain: "neuro", human: "Leitura e escrita mais cansativas (Dislexia)", impact: "Textões longos no WhatsApp desgastam; áudios curtos ou conversar ao vivo funcionam melhor." },
+            { code: "F84.0", name: "Autismo / Transtorno do Espectro Autista (TEA)", group: "F80–F89 Neurodesenvolvimento", domain: "neuro", human: "Comunicação direta e alta sensibilidade a barulho/estímulos", impact: "Entende as palavras ao pé da letra (sem indiretas) e pode travar se houver grito ou excesso de estímulo." },
+            { code: "F84.5", name: "Síndrome de Asperger (TEA Nível 1)", group: "F80–F89 Neurodesenvolvimento", domain: "neuro", human: "Foco profundo, fala direta e cansaço em situações sociais", impact: "Prefere combinados claros e literais; não adivinha indiretas, mas demonstra amor com lealdade." },
+
+            { code: "F90.0", name: "Transtorno de Déficit de Atenção com Hiperatividade (TDAH)", group: "F90–F98 Atenção & Ritmo", domain: "neuro", human: "Mente acelerada, esquecimentos e empolgação rápida (TDAH)", impact: "Esquecer tarefas ou interromper sem querer vem da mente acelerada, nunca de falta de cuidado." },
+            { code: "F91.3", name: "Distúrbio desafiador e de oposição", group: "F90–F98 Atenção & Ritmo", domain: "autonomia", human: "Resistência forte quando sente que está levando ordem", impact: "Pedidos feitos em tom de cobrança travam na hora; convites gentis abrem o diálogo." },
+            { code: "F93.0", name: "Transtorno ligado à angústia de separação", group: "F90–F98 Atenção & Ritmo", domain: "vinculo", human: "Ansiedade forte quando fica longe de quem ama", impact: "Sente muita paz quando sabe que horas o parceiro volta e recebe um oi rápido no dia." },
+            { code: "F94.0", name: "Mutismo eletivo / seletivo", group: "F90–F98 Atenção & Ritmo", domain: "ansiedade", human: "Voz trava em momentos de muita tensão", impact: "Quando a conversa esquenta, a fala some; escrever uma mensagem curta ajuda a destravar." },
+            { code: "F94.1", name: "Distúrbio reativo de vinculação", group: "F90–F98 Atenção & Ritmo", domain: "trauma", human: "Vontade de ficar perto misturada com medo de confiar", impact: "Histórias difíceis fazem a pessoa testar ou recuar antes de aceitar carinho." },
+            { code: "F95.2", name: "Síndrome de Gilles de la Tourette / Tiques", group: "F90–F98 Atenção & Ritmo", domain: "neuro", human: "Movimentos ou sons involuntários que sobem com estresse", impact: "Ficam mais fortes sob pressão; agir com naturalidade e calma ajuda muito." },
+            { code: "F98.5", name: "Gagueira [tartamudez]", group: "F90–F98 Atenção & Ritmo", domain: "neuro", human: "Pausas ou repetições na fala sob pressão", impact: "Escutar com calma sem completar a frase da pessoa traz enorme segurança." },
+            { code: "F98.8", name: "Déficit de atenção sem hiperatividade (TDA Desatento)", group: "F90–F98 Atenção & Ritmo", domain: "neuro", human: "Mente que se perde nos pensamentos e esquece detalhes", impact: "Parece 'no mundo da lua' ou esquece combinados por cansaço de atenção, não por descaso." }
+        ];
+
+        const DEFAULT_PROFILES = {
+            A: { socialClass: "baixa", mbti: "ENTP", cids: ["F43.1", "F32", "F41.1"] },
+            B: { socialClass: "alta", mbti: "INTP", cids: ["F60.3", "F32", "F41.1"] }
+        };
+
+        let partnerProfiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+
+        const CLASS_LABELS = {
+            baixa: { short: "Origem Trabalhadora", full: "Origem Trabalhadora / Popular", urgencyBoost: 18, autonomyBoost: 10, bondBoost: 0 },
+            media: { short: "Classe Média", full: "Classe Média / Transição", urgencyBoost: 8, autonomyBoost: 5, bondBoost: 5 },
+            alta:  { short: "Origem Estável", full: "Origem Estável / Alta Renda", urgencyBoost: -6, autonomyBoost: 0, bondBoost: 12 }
+        };
+
+        // =========================================================================
+        // SALVAMENTO E CARREGAMENTO AUTOMÁTICO (localStorage)
+        // =========================================================================
+        function saveProfilesToStorage() {
+            try {
+                const payload = {
+                    partnerProfiles,
+                    humanLensActive
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                flashAutoSaveBadge();
+            } catch (e) {
+                // Ignora caso o iframe bloqueie localStorage
+            }
+        }
+
+        function loadProfilesFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (data && data.partnerProfiles && data.partnerProfiles.A && data.partnerProfiles.B) {
+                    partnerProfiles = data.partnerProfiles;
+                    if (typeof data.humanLensActive === 'boolean') {
+                        humanLensActive = data.humanLensActive;
+                    }
+                }
+            } catch (e) {
+                partnerProfiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+            }
+        }
+
+        // =========================================================================
+        // MOTOR DE ANÁLISE DO CASAL (LÊ MBTI + ORIGEM + CID-10 ATUAIS)
+        // =========================================================================
+        function getPartnerMeta(partner) {
+            const prof = partnerProfiles[partner];
+            const mbti = MBTI_DB.find(m => m.code === prof.mbti) || MBTI_DB[0];
+            const cls = CLASS_LABELS[prof.socialClass] || CLASS_LABELS.media;
+            const cids = prof.cids.map(code => CID10_CHAPTER_V.find(c => c.code === code)).filter(Boolean);
+            const domains = new Set(cids.map(c => c.domain));
+            const isE = mbti.code[0] === 'E';
+            const isN = mbti.code[1] === 'N';
+            const isT = mbti.code[2] === 'T';
+            const isJ = mbti.code[3] === 'J';
+            const mainCid = cids[0] || null;
+            return { prof, mbti, cls, cids, domains, isE, isN, isT, isJ, mainCid };
+        }
+
+        function getPartnerPrimaryTraitLabel(meta) {
+            if (meta.mainCid) {
+                return humanLensActive ? meta.mainCid.human : `${meta.mainCid.code} (${meta.mainCid.name})`;
+            }
+            return `${meta.mbti.code} (${meta.mbti.name})`;
+        }
+
+        // =========================================================================
+        // FUNÇÕES DO CONFIGURADOR DE PERFIS (MBTI + CID-10)
+        // =========================================================================
+        function toggleProfileStudio() {
+            studioOpen = !studioOpen;
+            const panel = document.getElementById('profile-studio-panel');
+            const label = document.getElementById('studio-btn-label');
+            if (studioOpen) {
+                panel.classList.remove('hidden');
+                label.innerText = "Recolher Perfis (MBTI & CID-10)";
+            } else {
+                panel.classList.add('hidden');
+                label.innerText = "Alterar Perfis (MBTI & CID-10)";
+            }
+        }
+
+        function resetDefaultProfiles() {
+            partnerProfiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+            document.getElementById('class-select-a').value = "baixa";
+            document.getElementById('class-select-b').value = "alta";
+            syncAllProfileViews(true);
+            showToast("Perfis iniciais restaurados e salvos.");
+        }
+
+        function toggleDropdown(menuId) {
+            const allMenus = ['mbti-menu-a', 'mbti-menu-b', 'cid-menu-a', 'cid-menu-b'];
+            allMenus.forEach(id => {
+                if (id !== menuId) document.getElementById(id).classList.add('hidden');
+            });
+            const el = document.getElementById(menuId);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) {
+                const input = el.querySelector('input');
+                if (input) setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const wraps = [
+                { wrap: 'mbti-dropdown-wrap-a', menu: 'mbti-menu-a' },
+                { wrap: 'mbti-dropdown-wrap-b', menu: 'mbti-menu-b' },
+                { wrap: 'cid-dropdown-wrap-a', menu: 'cid-menu-a' },
+                { wrap: 'cid-dropdown-wrap-b', menu: 'cid-menu-b' }
+            ];
+            wraps.forEach(item => {
+                const w = document.getElementById(item.wrap);
+                const m = document.getElementById(item.menu);
+                if (w && m && !w.contains(e.target)) m.classList.add('hidden');
+            });
+        });
+
+        function updatePartnerClass(partner, val) {
+            partnerProfiles[partner].socialClass = val;
+            syncAllProfileViews(true);
+        }
+
+        function selectMbti(partner, code) {
+            partnerProfiles[partner].mbti = code;
+            document.getElementById(`mbti-menu-${partner.toLowerCase()}`).classList.add('hidden');
+            syncAllProfileViews(true);
+        }
+
+        function toggleCid(partner, code) {
+            const list = partnerProfiles[partner].cids;
+            const idx = list.indexOf(code);
+            const limitMsg = document.getElementById(`cid-limit-msg-${partner.toLowerCase()}`);
+
+            if (idx > -1) {
+                list.splice(idx, 1);
+                limitMsg.classList.add('hidden');
+            } else {
+                if (list.length >= 10) {
+                    limitMsg.classList.remove('hidden');
+                    setTimeout(() => limitMsg.classList.add('hidden'), 2800);
+                    return;
+                }
+                list.push(code);
+                limitMsg.classList.add('hidden');
+            }
+            syncAllProfileViews(true);
+        }
+
+        function renderMbtiList(partner) {
+            const p = partner.toLowerCase();
+            const q = (document.getElementById(`mbti-search-${p}`).value || "").toLowerCase().trim();
+            const current = partnerProfiles[partner].mbti;
+            const accent = partner === 'A' ? 'amber' : 'violet';
+
+            const filtered = MBTI_DB.filter(m =>
+                m.code.toLowerCase().includes(q) ||
+                m.name.toLowerCase().includes(q) ||
+                m.group.toLowerCase().includes(q) ||
+                m.stack.toLowerCase().includes(q)
+            );
+
+            const container = document.getElementById(`mbti-list-${p}`);
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 p-2 text-center">Nenhum tipo MBTI encontrado.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const isSel = m.code === current;
+                return `
+                <button type="button" onclick="selectMbti('${partner}', '${m.code}')" class="w-full text-left px-3 py-2 rounded-xl text-sm transition-all flex items-center justify-between ${isSel ? `bg-${accent}-500/25 border border-${accent}-400/60 text-white` : 'hover:bg-slate-800/90 text-slate-200 border border-transparent'}">
+                    <div>
+                        <span class="font-extrabold text-${accent}-300 mono mr-2">${m.code}</span>
+                        <span class="font-medium">${m.name}</span>
+                        <div class="text-xs text-slate-400">${m.group}${humanLensActive ? '' : ` • ${m.stack}`}</div>
+                    </div>
+                    ${isSel ? `<span class="text-${accent}-300 font-bold">✓</span>` : ''}
+                </button>`;
+            }).join('');
+        }
+
+        function renderCidList(partner) {
+            const p = partner.toLowerCase();
+            const q = (document.getElementById(`cid-search-${p}`).value || "").toLowerCase().trim();
+            const selected = partnerProfiles[partner].cids;
+            const accent = partner === 'A' ? 'amber' : 'violet';
+
+            const filtered = CID10_CHAPTER_V.filter(c =>
+                c.code.toLowerCase().includes(q) ||
+                c.name.toLowerCase().includes(q) ||
+                c.group.toLowerCase().includes(q) ||
+                c.human.toLowerCase().includes(q)
+            );
+
+            const container = document.getElementById(`cid-list-${p}`);
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 p-2 text-center">Nenhum item da CID-10 encontrado.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const isSel = selected.includes(c.code);
+                const disabled = !isSel && selected.length >= 10;
+                const displayTitle = humanLensActive ? `${c.human} — (${c.name})` : c.name;
+                return `
+                <button type="button" onclick="toggleCid('${partner}', '${c.code}')" class="w-full text-left px-3 py-2 rounded-xl text-xs sm:text-sm transition-all flex items-start justify-between gap-2 ${isSel ? `bg-${accent}-500/20 border border-${accent}-400/60 text-white` : (disabled ? 'opacity-45 cursor-not-allowed bg-slate-900/40 text-slate-500' : 'hover:bg-slate-800/90 text-slate-200 border border-transparent')}">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-bold text-${accent}-300 mono">${c.code}</span>
+                            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${c.group}</span>
+                        </div>
+                        <div class="mt-0.5 leading-snug">${displayTitle}</div>
+                    </div>
+                    <span class="shrink-0 mt-0.5 font-bold ${isSel ? `text-${accent}-300` : 'text-slate-500'}">${isSel ? '✓' : '+'}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function renderCidChips(partner) {
+            const p = partner.toLowerCase();
+            const accent = partner === 'A' ? 'amber' : 'violet';
+            const selected = partnerProfiles[partner].cids;
+            const container = document.getElementById(`cid-chips-${p}`);
+            document.getElementById(`cid-counter-${p}`).innerText = `${selected.length} / 10 CID-10`;
+
+            if (selected.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">Nenhum item da CID-10 selecionado.</span>`;
+                return;
+            }
+
+            container.innerHTML = selected.map(code => {
+                const item = CID10_CHAPTER_V.find(c => c.code === code);
+                if (!item) return '';
+                const label = humanLensActive ? item.human : item.name;
+                return `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-${accent}-500/15 text-${accent}-200 border border-${accent}-400/40">
+                    <span class="mono font-bold text-${accent}-300">${item.code}</span>
+                    <span class="max-w-[200px] truncate" title="${item.name}">${label}</span>
+                    <button type="button" onclick="toggleCid('${partner}', '${item.code}')" class="ml-0.5 hover:text-white font-bold text-sm leading-none" aria-label="Remover ${item.code}">×</button>
+                </span>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // GRÁFICOS DINÂMICOS (ABA 1)
+        // =========================================================================
+        function computeRadarPoints(partner) {
+            const meta = getPartnerMeta(partner);
+            let vals = [...meta.mbti.v];
+            vals[0] += meta.cls.urgencyBoost;
+            vals[3] += meta.cls.autonomyBoost;
+            vals[4] += meta.cls.bondBoost;
+
+            meta.cids.forEach(item => {
+                if (item.domain === 'trauma')    { vals[0] += 8; vals[3] += 12; }
+                if (item.domain === 'vinculo')   { vals[4] += 16; vals[1] += 4; }
+                if (item.domain === 'ansiedade') { vals[0] += 6; vals[4] += 8; }
+                if (item.domain === 'humor')     { vals[2] += 10; vals[1] -= 6; }
+                if (item.domain === 'autonomia') { vals[3] += 14; vals[2] += 8; }
+                if (item.domain === 'neuro')     { vals[2] += 8; vals[0] += 5; }
+                if (item.domain === 'impulso')   { vals[1] += 10; vals[0] += 8; }
+                if (item.domain === 'percepcao') { vals[2] += 12; vals[3] += 10; }
+            });
+
+            vals = vals.map(v => Math.max(18, Math.min(98, v)) / 100);
+            const targets = [[210, 40], [350, 120], [310, 270], [110, 270], [70, 120]];
+            return targets.map((t, i) => {
+                const x = Math.round(210 + (t[0] - 210) * vals[i]);
+                const y = Math.round(170 + (t[1] - 170) * vals[i]);
+                return `${x},${y}`;
+            }).join(' ');
+        }
+
+        function updateSeesawChart() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const curveA = document.getElementById('seesaw-curve-a');
+            const curveB = document.getElementById('seesaw-curve-b');
+            const title = document.getElementById('seesaw-title');
+            const sub = document.getElementById('seesaw-subtitle');
+            const tip = document.getElementById('seesaw-tip');
+            if (!curveA || !curveB) return;
+
+            if (mA.isE && !mB.isE) {
+                curveA.setAttribute('d', 'M 40 120 Q 120 35, 200 55 T 390 155');
+                curveB.setAttribute('d', 'M 40 115 Q 130 175, 210 165 T 390 75');
+                title.innerText = `Ritmo Oposto: ${mA.mbti.code} acelera, ${mB.mbti.code} recolhe`;
+                sub.innerText = `Parceiro A (${mA.mbti.code}) tenta resolver falando rápido; Parceiro B (${mB.mbti.code}) precisa de silêncio para não se sobrecarregar.`;
+                tip.innerHTML = `<strong>O Segredo para Vocês:</strong> Uma pausa combinada de 15 minutos com hora certa para voltar acalma A e destrava B.`;
+            } else if (!mA.isE && mB.isE) {
+                curveA.setAttribute('d', 'M 40 115 Q 130 175, 210 165 T 390 75');
+                curveB.setAttribute('d', 'M 40 120 Q 120 35, 200 55 T 390 155');
+                title.innerText = `Ritmo Oposto: ${mB.mbti.code} acelera, ${mA.mbti.code} recolhe`;
+                sub.innerText = `Parceiro B (${mB.mbti.code}) busca conversar na hora para aliviar a tensão; Parceiro A (${mA.mbti.code}) precisa de silêncio primeiro.`;
+                tip.innerHTML = `<strong>O Segredo para Vocês:</strong> A avisa “preciso de 15 min, já volto” e B respira sabendo que o vínculo continua seguro.`;
+            } else if (mA.isE && mB.isE) {
+                curveA.setAttribute('d', 'M 40 115 Q 130 30, 210 45 T 390 130');
+                curveB.setAttribute('d', 'M 40 125 Q 135 55, 215 68 T 390 140');
+                title.innerText = `Ritmo Acelerado nos Dois (${mA.mbti.code} + ${mB.mbti.code})`;
+                sub.innerText = `Ambos tendem a falar rápido ao mesmo tempo quando ficam tensos, o que pode fazer os dois falarem por cima um do outro.`;
+                tip.innerHTML = `<strong>O Segredo para Vocês:</strong> Combinem revezar a fala (2 minutos cada um sem interrupção) e beber água antes de responder.`;
+            } else {
+                curveA.setAttribute('d', 'M 40 115 Q 130 165, 210 158 T 390 90');
+                curveB.setAttribute('d', 'M 40 125 Q 135 180, 215 172 T 390 98');
+                title.innerText = `Recolhimento nos Dois (${mA.mbti.code} + ${mB.mbti.code})`;
+                sub.innerText = `Quando algo incomoda, ambos tendem a ficar quietos e guardar para si, deixando o clima pesado sem ninguém puxar a conversa.`;
+                tip.innerHTML = `<strong>O Segredo para Vocês:</strong> Mandar uma mensagem escrita curta ajuda a quebrar o gelo sem pressão de falar na hora.`;
+            }
+        }
+
+        function renderDynamicProfileMatrix() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+
+            const mbtiInsights = [];
+            if (mA.isE !== mB.isE) {
+                mbtiInsights.push(`<strong>Ritmo de conversa (${mA.mbti.code} × ${mB.mbti.code}):</strong> Um organiza as ideias falando em voz alta e o outro precisa de silêncio primeiro. Isso é diferença de ritmo, não falta de vontade.`);
+            } else {
+                mbtiInsights.push(`<strong>Ritmo de conversa (${mA.mbti.code} + ${mB.mbti.code}):</strong> Vocês têm um ritmo parecido de energia (${mA.isE ? 'ambos gostam de conversar logo' : 'ambos precisam de calma e silêncio antes de falar'}).`);
+            }
+            if (mA.isN !== mB.isN) {
+                mbtiInsights.push(`<strong>Jeito de enxergar as coisas:</strong> Um olha mais para os fatos práticos do momento, enquanto o outro foca nos significados e no que pode acontecer depois.`);
+            } else {
+                mbtiInsights.push(`<strong>Jeito de enxergar as coisas:</strong> Vocês costumam prestar atenção nos mesmos detalhes do mundo, o que facilita a sintonia nas conversas.`);
+            }
+            if (mA.isT !== mB.isT) {
+                mbtiInsights.push(`<strong>Forma de decidir:</strong> Um busca primeiro uma solução lógica e direta; o outro precisa primeiro sentir acolhimento e cuidado emocional.`);
+            } else {
+                mbtiInsights.push(`<strong>Forma de decidir:</strong> Ambos decidem de um jeito parecido (${mA.isT ? 'priorizando lógica e clareza' : 'priorizando sentimentos e harmonia'}).`);
+            }
+            if (mA.isJ !== mB.isJ) {
+                mbtiInsights.push(`<strong>Rotina e planos:</strong> Um fica mais tranquilo com tudo combinado com antecedência; o outro se sente melhor podendo decidir na hora.`);
+            }
+
+            const collisions = [];
+            if (((mA.domains.has('trauma') || mA.domains.has('autonomia')) && mB.domains.has('vinculo')) ||
+                ((mB.domains.has('trauma') || mB.domains.has('autonomia')) && mA.domains.has('vinculo'))) {
+                collisions.push({
+                    badge: "Espaço Próprio × Medo de Perder",
+                    color: "rose",
+                    text: "Um parceiro se afasta para se proteger quando fica tenso, e o outro sente esse afastamento como sinal de que vai ser deixado. Pausas com hora marcada para voltar resolvem esse choque."
+                });
+            }
+            if (mA.domains.has('humor') && mB.domains.has('humor')) {
+                collisions.push({
+                    badge: "Dias de Pouca Energia nos Dois",
+                    color: "indigo",
+                    text: "Ambos passam por fases de cansaço emocional ou tristeza. Nesses dias, o silêncio de um pode parecer falta de amor para o outro — avisem logo pela manhã como está a bateria."
+                });
+            }
+            if (mA.domains.has('ansiedade') && mB.domains.has('ansiedade')) {
+                collisions.push({
+                    badge: "Preocupação Dobrada",
+                    color: "amber",
+                    text: "Os dois ficam em estado de alerta facilmente. Quando os dois aceleram juntos, 3 minutos de respiração evitam que um assunto pequeno vire uma bola de neve."
+                });
+            }
+            if (mA.domains.has('neuro') || mB.domains.has('neuro')) {
+                collisions.push({
+                    badge: "Clareza Sem Indiretas",
+                    color: "sky",
+                    text: "Há traços ligados à atenção, leitura ou sensibilidade a estímulos. Combinados diretos, gentis e por escrito evitam esquecimentos e mal-entendidos."
+                });
+            }
+            if (mA.domains.has('impulso') || mB.domains.has('impulso') || mA.domains.has('substancia') || mB.domains.has('substancia')) {
+                collisions.push({
+                    badge: "Limites Claros & Apoio",
+                    color: "orange",
+                    text: "Para momentos de impulso forte ou uso de substâncias, combinados feitos em dias calmos (e acompanhamento profissional) protegem o carinho entre vocês."
+                });
+            }
+            if (mA.domains.has('percepcao') || mB.domains.has('percepcao')) {
+                collisions.push({
+                    badge: "Calma & Segurança no Ambiente",
+                    color: "violet",
+                    text: "Quando surgem desconfianças intensas ou sobrecarga, evitar discussões acaloradas e manter uma voz serena traz segurança para os dois."
+                });
+            }
+            if (mA.prof.socialClass !== mB.prof.socialClass) {
+                collisions.push({
+                    badge: "Histórias de Vida Diferentes",
+                    color: "emerald",
+                    text: `Vocês cresceram em realidades diferentes (${mA.cls.short} × ${mB.cls.short}). O que parece urgência para um e sensibilidade para o outro vem da criação de cada um, não de falta de amor.`
+                });
+            }
+            if (collisions.length === 0) {
+                collisions.push({
+                    badge: "Foco na Sintonia do Dia a Dia",
+                    color: "emerald",
+                    text: "Com os perfis escolhidos, o principal caminho é respeitar o ritmo de conversa de cada um e manter combinados claros."
+                });
+            }
+
+            const renderPartnerSummary = (partner, meta, accent) => `
+                <div class="p-5 rounded-xl bg-slate-900/80 border border-${accent}-500/25 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="font-extrabold text-${accent}-300 text-lg">Parceiro ${partner}: ${meta.mbti.code} — ${meta.mbti.name}</span>
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-${accent}-500/15 text-${accent}-200 mono">${meta.cls.short}</span>
+                    </div>
+                    <p class="text-sm text-slate-200"><strong>Jeito natural:</strong> ${meta.mbti.style}</p>
+                    <p class="text-sm text-emerald-300"><strong>O que mais ajuda em momentos tensos:</strong> ${meta.mbti.need}</p>
+                    ${meta.cids.length > 0 ? `
+                    <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                        <span class="text-xs uppercase font-bold text-slate-400 mono">Pontos de cuidado escolhidos (${meta.cids.length}/10):</span>
+                        <ul class="space-y-1 text-xs sm:text-sm text-slate-300">
+                            ${meta.cids.map(c => `<li><strong class="text-${accent}-300 mono">${c.code}</strong> — <strong>${humanLensActive ? c.human : c.name}:</strong> ${c.impact}</li>`).join('')}
+                        </ul>
+                    </div>` : `<p class="text-xs text-slate-400 italic pt-1">Nenhum item da CID-10 selecionado.</p>`}
+                </div>
+            `;
+
+            document.getElementById('dynamic-profile-matrix').innerHTML = `
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 mono">Resumo Vivo do Casal • Atualizado Automaticamente</span>
+                    <h2 class="text-2xl font-bold text-white mt-1">
+                        Como ${mA.mbti.code} (${mA.cls.short}) e ${mB.mbti.code} (${mB.cls.short}) se encontram
+                    </h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-5">
+                    ${renderPartnerSummary('A', mA, 'amber')}
+                    ${renderPartnerSummary('B', mB, 'violet')}
+                </div>
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+                        <h3 class="font-bold text-white text-base flex items-center gap-2"><span>🧠</span> Jeito de Pensar (${mA.mbti.code} × ${mB.mbti.code})</h3>
+                        <ul class="space-y-2 text-sm text-slate-200">
+                            ${mbtiInsights.map(i => `<li>• ${i}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+                        <h3 class="font-bold text-white text-base flex items-center gap-2"><span>💡</span> Pontos de Atenção & Cuidado do Casal</h3>
+                        <div class="space-y-2.5">
+                            ${collisions.map(col => `
+                                <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-sm">
+                                    <span class="text-xs font-bold uppercase text-${col.color}-300 mono block mb-0.5">${col.badge}</span>
+                                    <p class="text-slate-200">${col.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // MÓDULO 2: SIMULADOR DINÂMICO (REGERA 6 SITUAÇÕES CONFORME OS PERFIS)
+        // =========================================================================
+        function buildDynamicScenarios() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const labelA = getPartnerPrimaryTraitLabel(mA);
+            const labelB = getPartnerPrimaryTraitLabel(mB);
+
+            const intro = document.getElementById('sim-intro-desc');
+            if (intro) {
+                intro.innerHTML = `Situações adaptadas para <strong>Parceiro A (${mA.mbti.code}, ${mA.cls.short})</strong> e <strong>Parceiro B (${mB.mbti.code}, ${mB.cls.short})</strong>. Escolham como cada um costuma reagir no automático.`;
+            }
+
+            currentScenarios = [
+                {
+                    id: 1,
+                    title: `Situação 1: O Ritmo da Conversa (${mA.mbti.code} × ${mB.mbti.code})`,
+                    context: `Um assunto delicado aparece. Parceiro A (${mA.mbti.code}) e Parceiro B (${mB.mbti.code}) reagem em velocidades diferentes.`,
+                    optionsA: mA.isE ? [
+                        "Falo rápido e tento resolver tudo na hora para tirar o peso da cabeça.",
+                        "Uso argumentos fortes ou ironia achando que estão me ignorando."
+                    ] : [
+                        "Fico em silêncio tentando organizar o que penso antes de falar.",
+                        "Me fecho para não dizer nada duro ou piorar a conversa."
+                    ],
+                    optionsB: mB.isE ? [
+                        "Insisto para conversar logo porque o silêncio me deixa muito angustiado.",
+                        "Falo com intensidade emocional buscando sentir que o outro se importa."
+                    ] : [
+                        "Travo em silêncio tentando organizar o que sinto sem perder o controle.",
+                        "Me afasto ou respondo curto com medo de piorar o clima."
+                    ],
+                    humanNote: `Aqui aparece o encontro entre o jeito de ${mA.mbti.code} (${mA.isE ? 'organizar falando' : 'organizar em silêncio'}) e o jeito de ${mB.mbti.code} (${mB.isE ? 'buscar resposta na hora' : 'precisar de calma para pensar'}). Nenhum dos dois está rejeitando o outro.`,
+                    clinicalNote: `Interação direta entre ${mA.mbti.code} (${labelA}) e ${mB.mbti.code} (${labelB}): ritmos opostos de processamento geram leitura de ameaça.`,
+                    bridge: "“A gente está em velocidades diferentes agora. Eu te amo e não estou indo embora — vamos beber água por 15 minutos e voltar com calma?”"
+                },
+                {
+                    id: 2,
+                    title: `Situação 2: Quando o Dia Fica Pesado (${mA.cls.short} × ${mB.cls.short})`,
+                    context: "Surge um imprevisto no trabalho, nas contas ou na rotina que consome toda a cabeça de um dos dois.",
+                    optionsA: [
+                        mA.prof.socialClass === 'baixa'
+                            ? "Fico 100% focado em resolver o aperto prático e quase não consigo conversar."
+                            : "Fico preocupado em silêncio tentando planejar uma saída sem preocupar o outro.",
+                        "Sinto que estou carregando o mundo nas costas e fico mais seco sem querer."
+                    ],
+                    optionsB: [
+                        mB.domains.has('vinculo')
+                            ? "Olho o rosto sério do outro e sinto medo de que o problema seja comigo."
+                            : "Tento ajudar dando ideias ou fico quieto sem saber como aliviar o peso.",
+                        "Fico me sentindo culpado ou travado por não conseguir resolver pelo outro."
+                    ],
+                    humanNote: `Quem está lidando com uma pressão prática fica com a mente ocupada resolvendo o problema. O parceiro pode achar que o rosto sério é chateação com o namoro, quando é só cansaço do dia.`,
+                    clinicalNote: `Cruzamento entre contexto de ${mA.cls.short} / ${mB.cls.short} e sensibilidades ativas (${labelA} × ${labelB}).`,
+                    bridge: "“Estou com a cabeça cheia por causa de uma pendência de hoje. Meu jeito quieto ou sério é 100% sobre isso, não sobre nós dois.”"
+                },
+                {
+                    id: 3,
+                    title: "Situação 3: Uma Frase Direta que Dói Mais do que o Esperado",
+                    context: `Um dos dois faz um comentário objetivo (${mA.isT || mB.isT ? 'focado na lógica' : 'no calor do momento'}) sobre algo do dia a dia.`,
+                    optionsA: [
+                        mA.isT ? "Achei que estava só sendo prático e fico surpreso se o outro se magoa." : "Falo o que sinto na hora e depois me preocupo se passei do ponto.",
+                        "Fico com a sensação de que preciso pisar em ovos para falar coisas simples."
+                    ],
+                    optionsB: [
+                        mB.domains.has('vinculo') || !mB.isT
+                            ? "Ouço o tom direto como sinal de crítica pessoal ou desamor."
+                            : "Analiso a frase várias vezes na cabeça e me fecho para me proteger.",
+                        "Fico repassando a frase na mente por horas sem conseguir relaxar."
+                    ],
+                    humanNote: "Para quem prioriza clareza direta, apontar um ajuste é sinal de confiança. Para quem está mais sensível a críticas ou rejeição, a falta de um tom suave dói como bronca.",
+                    clinicalNote: `Diferença entre decisão ${mA.isT ? 'Lógica (T)' : 'Afetiva (F)'} e ${mB.isT ? 'Lógica (T)' : 'Afetiva (F)'}, amplificada por ${labelB}.`,
+                    bridge: "“Quero combinar um detalhe prático com você, mas antes: está tudo ótimo entre a gente, eu só queria ajustar isso aqui juntos.”"
+                },
+                {
+                    id: 4,
+                    title: "Situação 4: Os Dois Chegam em Casa Sem Bateria",
+                    context: "O dia foi exaustivo para ambos. Ninguém tem energia para longas conversas ou grande animação.",
+                    optionsA: [
+                        mA.domains.has('humor')
+                            ? "O desânimo bate forte e só consigo ficar quieto descansando."
+                            : "Quero um tempo na minha para desligar a cabeça sem cobranças.",
+                        "Fico irritado comigo mesmo por não conseguir dar a atenção que queria."
+                    ],
+                    optionsB: [
+                        mB.domains.has('vinculo')
+                            ? "Sinto um vazio grande e acho que o silêncio significa que o amor esfriou."
+                            : "Me recolho no meu canto esperando um sinal de que está tudo bem.",
+                        "Fico sem forças para puxar assunto e me sinto um peso."
+                    ],
+                    humanNote: "Quando a bateria dos dois acaba, o silêncio é só cansaço físico e mental. Um aviso de 1 frase impede que a mente cansada invente histórias de rejeição.",
+                    clinicalNote: `Baixa energia simultânea com impacto de ${labelA} e ${labelB}.`,
+                    bridge: "“Hoje minha bateria está bem baixinha, não consigo conversar muito, mas quero ficar quietinho perto de você porque te amo.”"
+                },
+                {
+                    id: 5,
+                    title: `Situação 5: Lazer, Dinheiro e Planos (${mA.cls.short} × ${mB.cls.short})`,
+                    context: "Vocês vão escolher um passeio, restaurante ou presente especial.",
+                    optionsA: [
+                        mA.prof.socialClass === 'baixa'
+                            ? "Faço conta na hora e fico desconfortável se o programa parece caro demais."
+                            : "Fico em dúvida se a minha sugestão vai deixar o outro confortável.",
+                        "Evito aceitar que paguem por mim para não sentir que estou devendo algo."
+                    ],
+                    optionsB: [
+                        mB.prof.socialClass === 'alta'
+                            ? "Quero oferecer um momento bom e fico triste achando que meu carinho foi recusado."
+                            : "Me preocupo com o gasto e prefiro algo simples, mas com medo de parecer sem graça.",
+                        "Fico receoso de sugerir lugares e errar a mão."
+                    ],
+                    humanNote: "Dinheiro mexe com orgulho, liberdade e carinho. Conversar com leveza sobre o orçamento antes de escolher o lugar tira todo o peso invisível.",
+                    clinicalNote: `Encontro de contextos materiais (${mA.cls.short} × ${mB.cls.short}) e estilo de planejamento (${mA.isJ ? 'J' : 'P'} × ${mB.isJ ? 'J' : 'P'}).`,
+                    bridge: "“Quero muito sair com você! Vamos combinar juntos um valor confortável para nós dois, assim a gente aproveita super leve?”"
+                },
+                {
+                    id: 6,
+                    title: "Situação 6: Demora para Responder Mensagens no Dia",
+                    context: "Um dos dois passa horas sem responder no WhatsApp durante um dia corrido.",
+                    optionsA: [
+                        mA.domains.has('neuro')
+                            ? "Vi a notificação, achei que tinha respondido na minha cabeça e acabei esquecendo."
+                            : "Foquei nas tarefas do dia e não achei que demorar um pouco fosse problema.",
+                        "Estava resolvendo urgências e só consegui respirar à noite."
+                    ],
+                    optionsB: [
+                        mB.domains.has('ansiedade') || mB.domains.has('vinculo')
+                            ? "Começo a imaginar que algo deu errado ou que o outro esfriou comigo."
+                            : "Fico chateado em silêncio e respondo mais seco quando a mensagem chega.",
+                        "Evito mandar outra mensagem para não parecer insistente."
+                    ],
+                    humanNote: "Demorar para responder no meio do dia geralmente é rotina corrida ou distração, não falta de carinho. Um aviso rápido de manhã acalma o coração o dia inteiro.",
+                    clinicalNote: `Desencontro entre foco/rotina de A (${labelA}) e alerta/expectativa de B (${labelB}).`,
+                    bridge: "“Hoje meu dia vai ser bem corrido e só consigo mexer no celular à noite, mas estou pensando em você. Te chamo assim que sair!”"
+                }
+            ];
+        }
+
+        function renderScenarios() {
+            buildDynamicScenarios();
+            const container = document.getElementById('scenarios-container');
+            if (!container) return;
+
+            container.innerHTML = currentScenarios.map(sc => {
+                const ans = selectedAnswers[sc.id] || { a: null, b: null };
+                return `
+                <div class="glass-card rounded-2xl p-6 space-y-5">
+                    <div>
+                        <h3 class="text-xl font-bold text-white">${sc.title}</h3>
+                        <p class="text-slate-300 text-sm sm:text-base mt-1">${sc.context}</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="partner-a-card p-4 rounded-xl space-y-2.5">
+                            <div class="text-xs font-bold uppercase text-amber-300 mono">Reação do Parceiro A (${partnerProfiles.A.mbti})</div>
+                            ${sc.optionsA.map((opt, idx) => `
+                                <button type="button" onclick="selectScenarioAnswer(${sc.id}, 'a', ${idx})" class="w-full text-left p-3 rounded-xl text-sm transition-all border ${ans.a === idx ? 'bg-amber-500/25 border-amber-400 text-white font-semibold' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-amber-500/50'}">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="partner-b-card p-4 rounded-xl space-y-2.5">
+                            <div class="text-xs font-bold uppercase text-violet-300 mono">Reação do Parceiro B (${partnerProfiles.B.mbti})</div>
+                            ${sc.optionsB.map((opt, idx) => `
+                                <button type="button" onclick="selectScenarioAnswer(${sc.id}, 'b', ${idx})" class="w-full text-left p-3 rounded-xl text-sm transition-all border ${ans.b === idx ? 'bg-violet-500/25 border-violet-400 text-white font-semibold' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-violet-500/50'}">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div id="diag-${sc.id}" class="${ans.a !== null && ans.b !== null ? '' : 'hidden'} p-5 rounded-xl bg-slate-950/85 border border-emerald-500/35 space-y-3"></div>
+                </div>`;
+            }).join('');
+
+            Object.keys(selectedAnswers).forEach(id => updateScenarioDiagnosis(parseInt(id, 10)));
+            updateScenarioProgress();
+        }
+
+        function selectScenarioAnswer(id, partner, idx) {
+            if (!selectedAnswers[id]) selectedAnswers[id] = { a: null, b: null };
+            selectedAnswers[id][partner] = idx;
+            renderScenarios();
+        }
+
+        function updateScenarioDiagnosis(id) {
+            const ans = selectedAnswers[id];
+            const el = document.getElementById(`diag-${id}`);
+            if (!el || !ans || ans.a === null || ans.b === null) return;
+
+            const sc = currentScenarios.find(s => s.id === id);
+            if (!sc) return;
+            const explanation = humanLensActive ? sc.humanNote : sc.clinicalNote;
+            el.classList.remove('hidden');
+            el.innerHTML = `
+                <div class="text-xs font-bold uppercase text-emerald-300 mono">
+                    ${humanLensActive ? '🌿 O que realmente está acontecendo' : '🔬 Leitura Técnica (MBTI / CID-10)'}
+                </div>
+                <p class="text-slate-200 text-sm sm:text-base">${explanation}</p>
+                <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-sm text-emerald-100">
+                    <strong>Frase que ajuda a acalmar:</strong> ${sc.bridge}
+                </div>
+            `;
+        }
+
+        function updateScenarioProgress() {
+            const completed = Object.values(selectedAnswers).filter(v => v.a !== null && v.b !== null).length;
+            const pct = Math.round((completed / currentScenarios.length) * 100);
+            const txt = document.getElementById('sim-progress-text');
+            const bar = document.getElementById('sim-progress-bar');
+            if (txt) txt.innerText = `${completed} / ${currentScenarios.length} concluídos`;
+            if (bar) bar.style.width = `${pct}%`;
+        }
+
+        // =========================================================================
+        // MÓDULO 3: TERMÔMETRO DINÂMICO DE HOJE
+        // =========================================================================
+        function updateThermometer() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+
+            const lbl2 = document.getElementById('label-t2');
+            const lbl3 = document.getElementById('label-t3');
+            if (lbl2) lbl2.innerText = `🟠 Tensão do Parceiro A (${mA.mbti.code} • ${getPartnerPrimaryTraitLabel(mA)})`;
+            if (lbl3) lbl3.innerText = `🟣 Tensão do Parceiro B (${mB.mbti.code} • ${getPartnerPrimaryTraitLabel(mB)})`;
+
+            const t1 = parseInt(document.getElementById('slider-t1').value, 10);
+            const t2 = parseInt(document.getElementById('slider-t2').value, 10);
+            const t3 = parseInt(document.getElementById('slider-t3').value, 10);
+            const t4 = parseInt(document.getElementById('slider-t4').value, 10);
+
+            document.getElementById('val-t1').innerText = `${t1}/10`;
+            document.getElementById('val-t2').innerText = `${t2}/10`;
+            document.getElementById('val-t3').innerText = `${t3}/10`;
+            document.getElementById('val-t4').innerText = `${t4}/10`;
+
+            const avg = Math.round(((t1 + t2 + t3 + t4) / 40) * 100);
+            const out = document.getElementById('thermometer-output');
+
+            let badge, color, title, advice;
+            if (avg <= 40) {
+                badge = "ZONA VERDE • CLIMA TRANQUILO";
+                color = "emerald";
+                title = "Bom momento para conversar e planejar";
+                advice = `A energia de ${mA.mbti.code} e ${mB.mbti.code} está boa hoje. Ótimo dia para alinhar combinados práticos e conversar de coração aberto.`;
+            } else if (avg <= 70) {
+                badge = "ZONA AMARELA • VÁ COM CALMA";
+                color = "amber";
+                title = "Conversas curtas e sem pressa";
+                advice = `Há cansaço acumulado hoje. Comecem lembrando que estão do mesmo lado e respeitem o ritmo de cada um (${mA.isE ? 'A fala rápido' : 'A precisa de pausa'} / ${mB.isE ? 'B busca resposta logo' : 'B precisa de silêncio'}).`;
+            } else {
+                badge = "ZONA VERMELHA • MODO DESCANSO";
+                color = "rose";
+                title = "Deixem conversas difíceis para amanhã";
+                advice = `Hoje os alarmes de ${mA.mbti.code} e ${mB.mbti.code} estão muito sensíveis. Qualquer frase simples pode doer. Priorizem água, comida, sono e um abraço sem cobranças.`;
+            }
+
+            out.className = `p-6 rounded-2xl border border-${color}-500/40 bg-${color}-500/10 flex flex-col justify-between space-y-4`;
+            out.innerHTML = `
+                <div>
+                    <span class="text-xs font-bold uppercase mono text-${color}-300">${badge}</span>
+                    <div class="text-4xl font-extrabold text-white mt-1 mono">${avg}% <span class="text-base font-normal text-slate-300">de desgaste hoje</span></div>
+                    <h3 class="text-xl font-bold text-${color}-200 mt-2">${title}</h3>
+                    <p class="text-slate-200 text-sm sm:text-base mt-2">${advice}</p>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden">
+                    <div class="h-full bg-${color}-400 transition-all duration-300" style="width: ${avg}%"></div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // MÓDULO 4: ENTENDER UMA BRIGA (ATUALIZADO PELOS PERFIS)
+        // =========================================================================
+        function runDbtDeconstructor() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const lblA = document.getElementById('dbt-label-a');
+            const lblB = document.getElementById('dbt-label-b');
+            if (lblA) lblA.innerText = `3. O que passou pela cabeça do Parceiro A (${mA.mbti.code})?`;
+            if (lblB) lblB.innerText = `4. O que passou pela cabeça do Parceiro B (${mB.mbti.code})?`;
+
+            const trigger = document.getElementById('dbt-trigger').value;
+            const fatigue = document.getElementById('dbt-fatigue').value;
+            const thA = document.getElementById('dbt-thought-a').value;
+
+            let wFatigue = fatigue === 'alto' ? 35 : (fatigue === 'medio' ? 20 : 10);
+            let wClass = (mA.prof.socialClass !== mB.prof.socialClass && trigger === 'dinheiro') ? 35 : (thA === 'sozinho' ? 24 : 14);
+            let wMbti = (mA.isE !== mB.isE || mA.isT !== mB.isT) ? 28 : 16;
+            let wDefense = Math.max(15, 100 - (wFatigue + wClass + wMbti));
+
+            const total = wFatigue + wClass + wMbti + wDefense;
+            const pF = Math.round((wFatigue / total) * 100);
+            const pC = Math.round((wClass / total) * 100);
+            const pM = Math.round((wMbti / total) * 100);
+            const pD = 100 - (pF + pC + pM);
+
+            const phrase = `“Olhando com calma para o que aconteceu, eu vi que a gente estava cansado e nossos medos falaram mais alto (${mA.mbti.code} e ${mB.mbti.code}). Eu não quis te machucar nem me afastar — quero te ouvir com carinho agora.”`;
+
+            document.getElementById('dbt-result').innerHTML = `
+                <div>
+                    <span class="text-xs font-bold uppercase text-sky-300 mono">De onde veio essa tensão (${mA.mbti.code} × ${mB.mbti.code})</span>
+                    <div class="w-full h-5 rounded-full overflow-hidden flex mt-3 bg-slate-900 border border-slate-700">
+                        <div style="width:${pF}%" class="bg-sky-400" title="Cansaço"></div>
+                        <div style="width:${pC}%" class="bg-emerald-400" title="História de Vida"></div>
+                        <div style="width:${pM}%" class="bg-amber-400" title="Jeito de Pensar"></div>
+                        <div style="width:${pD}%" class="bg-violet-400" title="Medo / Autoproteção"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-sky-300 font-bold mono">${pF}%</span><div class="text-slate-300">Cansaço do Dia</div></div>
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-emerald-300 font-bold mono">${pC}%</span><div class="text-slate-300">Origem & Rotina</div></div>
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-amber-300 font-bold mono">${pM}%</span><div class="text-slate-300">Jeito de Pensar (${mA.mbti.code}/${mB.mbti.code})</div></div>
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800"><span class="text-violet-300 font-bold mono">${pD}%</span><div class="text-slate-300">Defesa Emocional</div></div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-400/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="text-sm text-indigo-100"><strong>Mensagem para fazer as pazes:</strong> ${phrase}</div>
+                    <button type="button" onclick="copyTextSafe('${phrase.replace(/'/g, "\\'")}', 'Mensagem copiada!')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0">📋 Copiar</button>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // MÓDULO 5: DIAS SEM ENERGIA NOS DOIS (DINÂMICO)
+        // =========================================================================
+        function updateDoubleDepressionProtocol() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            document.getElementById('bat-label-a').innerText = `🔋 Energia de Hoje — Parceiro A (${mA.mbti.code})`;
+            document.getElementById('bat-label-b').innerText = `🔋 Energia de Hoje — Parceiro B (${mB.mbti.code})`;
+
+            const a = parseInt(document.getElementById('bat-slider-a').value, 10);
+            const b = parseInt(document.getElementById('bat-slider-b').value, 10);
+            document.getElementById('bat-val-a').innerText = `${a}%`;
+            document.getElementById('bat-val-b').innerText = `${b}%`;
+
+            const sum = a + b;
+            let title, desc;
+            if (sum <= 70) {
+                title = "Modo Descanso Total (Os Dois Sem Bateria)";
+                desc = `Hoje nem ${mA.mbti.code} nem ${mB.mbti.code} precisam tentar animar ou resolver a vida do outro. Façam a comida mais simples possível, cancelem cobranças e fiquem juntos em silêncio tranquilo.`;
+            } else if (Math.abs(a - b) >= 35) {
+                const higher = a > b ? `Parceiro A (${mA.mbti.code})` : `Parceiro B (${mB.mbti.code})`;
+                const lower = a > b ? `Parceiro B (${mB.mbti.code})` : `Parceiro A (${mA.mbti.code})`;
+                title = `Apoio Gentil Hoje (${higher} com mais reserva)`;
+                desc = `${higher} segura as tarefas simples do dia enquanto ${lower} descansa sem culpa. Combinem que nos próximos dias isso se equilibra naturalmente.`;
+            } else {
+                title = "Ritmo Leve e Gostoso";
+                desc = "Vocês têm energia para algo tranquilo juntos (uma volta curta, cozinhar algo fácil ou ver um filme leve), sem sobrecarregar o fim do dia.";
+            }
+
+            document.getElementById('double-dep-output').innerHTML = `
+                <div class="text-xs font-bold uppercase text-indigo-300 mono">Energia Média do Casal Hoje: ${Math.round(sum / 2)}%</div>
+                <h3 class="text-xl font-bold text-white">${title}</h3>
+                <p class="text-slate-200 text-sm sm:text-base">${desc}</p>
+            `;
+
+            const menuEl = document.getElementById('low-energy-menu');
+            if (menuEl) {
+                const hasBondNeed = mA.domains.has('vinculo') || mB.domains.has('vinculo');
+                const hasNeuro = mA.domains.has('neuro') || mB.domains.has('neuro');
+                menuEl.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+                        <div class="font-bold text-emerald-300 mb-1">1. Mesmo Cômodo, Sem Falar</div>
+                        <p class="text-sm text-slate-300">Cada um no seu fone ou celular, mas encostando o pé ou o ombro. Mostra carinho sem gastar energia falando.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+                        <div class="font-bold text-sky-300 mb-1">2. ${hasNeuro ? 'Ambiente Calmo & Pouca Luz' : 'Filme ou Série que Já Conhecem'}</div>
+                        <p class="text-sm text-slate-300">${hasNeuro ? 'Diminuir luzes e barulhos descansa a mente sensível sem precisar explicar nada.' : 'Rever algo leve que vocês já gostam evita o cansaço de ficar escolhendo.'}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/75 border border-slate-800">
+                        <div class="font-bold text-amber-300 mb-1">3. ${hasBondNeed ? 'Sinal de Amor em 1 Emoji' : 'Combinado de Silêncio Amigo'}</div>
+                        <p class="text-sm text-slate-300">${hasBondNeed ? 'Mandar só um 🫂 ou 🔋 significa: “Estou sem forças para digitar agora, mas te amo e está tudo bem entre nós”.' : 'Avisar “vou ficar quietinho recarregando, mas estou feliz com você aqui”.'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // MÓDULO 6: CARTÕES DE PAUSA DE 3 MINUTOS (GERADOS DINAMICAMENTE!)
+        // =========================================================================
+        function buildPartnerSosCards(partner, color) {
+            const meta = getPartnerMeta(partner);
+            const cards = [];
+            const pLower = partner.toLowerCase();
+
+            // Cartão 1: Baseado no MBTI (Extroversão vs Introversão)
+            if (meta.isE) {
+                cards.push({
+                    id: `${pLower}1`, partner, color,
+                    humanTitle: "Freio na Fala Acelerada",
+                    clinicalTitle: `${meta.mbti.code}: Desacelerar Fala Rápida`,
+                    step1: "Pare no meio da frase, solte os ombros e respire devagar por 10 segundos.",
+                    step2: "Troque 10 argumentos por 1 frase curta dizendo o que você realmente sente.",
+                    forOther: "Agradeça por ele ter desacelerado e escute o sentimento antes de debater detalhes.",
+                    whatsapp: "Percebi que comecei a falar rápido demais porque fiquei nervoso. Quero desacelerar porque o que eu mais quero é que a gente se entenda bem."
+                });
+            } else {
+                cards.push({
+                    id: `${pLower}1`, partner, color,
+                    humanTitle: "Quando a Mente Trava em Silêncio",
+                    clinicalTitle: `${meta.mbti.code}: Sobrecarga e Silêncio`,
+                    step1: "Avise em 1 frase curta que travou antes de ficar mudo — isso evita mal-entendidos.",
+                    step2: "Se falar em voz alta estiver pesado, escreva em uma mensagem curta.",
+                    forOther: "Respeite 20 minutos de silêncio sem pressionar. Ele está organizando a cabeça, não te ignorando.",
+                    whatsapp: "Minha cabeça lotou agora e travei para falar. Não estou com raiva de você — preciso de 20 minutinhos quieto para organizar o que sinto e já volto."
+                });
+            }
+
+            // Cartão 2: Baseado no principal domínio CID-10 do parceiro
+            if (meta.domains.has('vinculo')) {
+                cards.push({
+                    id: `${pLower}2`, partner, color,
+                    humanTitle: "Medo Súbito de Perder o Carinho",
+                    clinicalTitle: `Alerta de Vínculo (${meta.cids.find(c => c.domain === 'vinculo')?.code || 'CID-10'})`,
+                    step1: "Lave o rosto com água gelada para acalmar o coração disparado em segundos.",
+                    step2: "Peça um abraço ou confirmação direta em vez de se fechar ou testar o outro.",
+                    forOther: "Dê uma frase clara e carinhosa de 10 segundos confirmando que está tudo bem. Evite ironia agora.",
+                    whatsapp: "Meu medo de me desconectar de você bateu forte agora. Sei que não houve nada grave, só preciso ouvir rapidinho que estamos bem."
+                });
+            } else if (meta.domains.has('trauma') || meta.domains.has('autonomia')) {
+                cards.push({
+                    id: `${pLower}2`, partner, color,
+                    humanTitle: "Alerta de Defesa / Sensação de Aperto",
+                    clinicalTitle: `Proteção & Autonomia (${meta.cids.find(c => c.domain === 'trauma' || c.domain === 'autonomia')?.code || 'CID-10'})`,
+                    step1: "Solte o ar bem devagar e lembre-se: 'Quem está na minha frente é meu parceiro, estou seguro'.",
+                    step2: "Peça 15 minutos de espaço com hora marcada para voltar.",
+                    forOther: "Não insista em continuar a conversa na hora. Diga: 'Pode respirar no seu tempo, eu estou tranquilo aqui'.",
+                    whatsapp: "Meu alarme de defesa disparou agora e estou me sentindo sobrecarregado. Não é culpa sua — vou respirar 15 minutos e volto com calma."
+                });
+            } else if (meta.domains.has('neuro')) {
+                cards.push({
+                    id: `${pLower}2`, partner, color,
+                    humanTitle: "Excesso de Barulho, Estímulo ou Confusão",
+                    clinicalTitle: `Sobrecarga de Atenção/Estímulos (${meta.cids.find(c => c.domain === 'neuro')?.code || 'CID-10'})`,
+                    step1: "Diminua barulhos e luzes por 3 minutos e foque em apenas 1 assunto por vez.",
+                    step2: "Peça para o parceiro resumir o ponto principal em uma frase direta.",
+                    forOther: "Fale de forma clara, sem indiretas e um assunto de cada vez.",
+                    whatsapp: "Estou com excesso de estímulos na cabeça agora e perdi o fio. Podemos pausar 10 minutinhos e voltar falando de um ponto por vez?"
+                });
+            } else if (meta.domains.has('impulso')) {
+                cards.push({
+                    id: `${pLower}2`, partner, color,
+                    humanTitle: "Freio no Impulso / Raiva Súbita",
+                    clinicalTitle: `Pausa de Impulso (${meta.cids.find(c => c.domain === 'impulso')?.code || 'CID-10'})`,
+                    step1: "Saia do cômodo imediatamente por 3 minutos antes de responder.",
+                    step2: "Beba água gelada e só volte quando o calor no corpo baixar.",
+                    forOther: "Deixe a pessoa sair sem ir atrás discutindo. Retomem só quando os dois estiverem calmos.",
+                    whatsapp: "Senti a irritação subir rápido demais e não quero falar nada que te machuque. Vou dar uma volta de 15 minutos para esfriar a cabeça e já volto."
+                });
+            } else {
+                cards.push({
+                    id: `${pLower}2`, partner, color,
+                    humanTitle: "Mente Muito Preocupada / Ansiosa",
+                    clinicalTitle: `Pausa para Ansiedade (${meta.mainCid ? meta.mainCid.code : meta.mbti.code})`,
+                    step1: "Anote no papel apenas o 1 problema real de hoje e deixe o resto para depois.",
+                    step2: "Respire puxando o ar em 4 segundos e soltando em 6 segundos.",
+                    forOther: "Acolha com calma sem minimizar a preocupação. Pergunte: 'Quer só um abraço ou pensar comigo?'",
+                    whatsapp: "Minha cabeça acelerou de preocupação agora. Posso só ficar perto de você um pouquinho até a ansiedade baixar?"
+                });
+            }
+
+            // Cartão 3: Baseado em Humor / Origem Social
+            if (meta.domains.has('humor')) {
+                cards.push({
+                    id: `${pLower}3`, partner, color,
+                    humanTitle: "Onda de Tristeza ou Culpa Pesada",
+                    clinicalTitle: `Baixa Energia / Humor (${meta.cids.find(c => c.domain === 'humor')?.code || 'F32'})`,
+                    step1: "Afaste pensamentos duros contra você mesmo ('eu sempre erro', 'sou um peso').",
+                    step2: "Aceite fazer apenas o mínimo hoje sem se cobrar perfeição.",
+                    forOther: "Lembre o parceiro de que a presença dele é bem-vinda mesmo nos dias quietos.",
+                    whatsapp: "Hoje o desânimo e a culpa bateram mais forte. Podemos só ficar juntinhos um pouco sem cobrar nada um do outro?"
+                });
+            } else if (meta.prof.socialClass === 'baixa') {
+                cards.push({
+                    id: `${pLower}3`, partner, color,
+                    humanTitle: "Pressão das Contas e da Rotina",
+                    clinicalTitle: `Sobrecarga Prática (${meta.cls.short})`,
+                    step1: "Separe o estresse das tarefas do carinho pelo seu parceiro.",
+                    step2: "Diga em voz alta que o peso é do dia, não do relacionamento.",
+                    forOther: "Valide o esforço real dele antes de dar sugestões otimistas.",
+                    whatsapp: "Estou com a cabeça pesada com as pendências práticas de hoje. Se eu parecer sério, não é nada com você — só preciso descansar um pouco."
+                });
+            } else {
+                cards.push({
+                    id: `${pLower}3`, partner, color,
+                    humanTitle: "Cansaço Emocional & Autocrítica",
+                    clinicalTitle: `Cuidado Afetivo (${meta.cls.short})`,
+                    step1: "Lembre-se de que sua dor emocional é real e merece cuidado.",
+                    step2: "Peça um tempo tranquilo junto sem precisar explicar tudo perfeitamente.",
+                    forOther: "Escute sem julgar e reforce que está ao lado dele.",
+                    whatsapp: "Estou me sentindo meio esgotado emocionalmente hoje. Queria só um abraço seu e um tempinho leve juntos."
+                });
+            }
+
+            return cards;
+        }
+
+        function renderSosButtons() {
+            currentSosCards = [
+                ...buildPartnerSosCards('A', 'amber'),
+                ...buildPartnerSosCards('B', 'violet')
+            ];
+            if (!currentSosCards.find(c => c.id === activeSosId)) activeSosId = "a1";
+
+            const grid = document.getElementById('sos-buttons-grid');
+            if (!grid) return;
+            grid.innerHTML = currentSosCards.map(card => {
+                const isActive = card.id === activeSosId;
+                const title = humanLensActive ? card.humanTitle : card.clinicalTitle;
+                return `
+                <button type="button" onclick="renderSosDetail('${card.id}')" class="text-left p-4 rounded-2xl border transition-all ${isActive ? `bg-${card.color}-500/20 border-${card.color}-400 text-white` : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-600'}">
+                    <div class="text-xs font-bold uppercase mono text-${card.color}-300">Parceiro ${card.partner} (${partnerProfiles[card.partner].mbti})</div>
+                    <div class="font-bold text-base mt-1">${title}</div>
+                </button>`;
+            }).join('');
+        }
+
+        function renderSosDetail(id) {
+            activeSosId = id;
+            renderSosButtons();
+            const card = currentSosCards.find(c => c.id === id) || currentSosCards[0];
+            if (!card) return;
+            const title = humanLensActive ? card.humanTitle : card.clinicalTitle;
+            const other = card.partner === 'A' ? 'B' : 'A';
+
+            document.getElementById('sos-detail-card').innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase mono text-${card.color}-300">Cartão Escolhido • Parceiro ${card.partner} (${partnerProfiles[card.partner].mbti})</span>
+                        <h3 class="text-xl font-bold text-white mt-0.5">${title}</h3>
+                    </div>
+                    <button type="button" onclick="copyTextSafe('${card.whatsapp.replace(/'/g, "\\'")}', 'Mensagem pronta copiada para o WhatsApp!')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shrink-0">
+                        💬 Copiar Mensagem p/ WhatsApp
+                    </button>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 text-sm sm:text-base">
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-${card.color}-300">O que o Parceiro ${card.partner} faz (3 min):</div>
+                        <p class="text-slate-200">1. ${card.step1}</p>
+                        <p class="text-slate-200">2. ${card.step2}</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+                        <div class="font-bold text-emerald-300">Como o Parceiro ${other} ajuda agora:</div>
+                        <p class="text-slate-200">${card.forOther}</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 italic">
+                    “${card.whatsapp}”
+                </div>
+            `;
+        }
+
+        function startSosTimer() {
+            if (sosTimerInterval) {
+                clearInterval(sosTimerInterval);
+                sosTimerInterval = null;
+                return;
+            }
+            sosTimerInterval = setInterval(() => {
+                if (sosSecondsLeft <= 0) {
+                    clearInterval(sosTimerInterval);
+                    sosTimerInterval = null;
+                    showToast("3 minutos concluídos! Respire fundo antes de voltar.");
+                    return;
+                }
+                sosSecondsLeft--;
+                const m = String(Math.floor(sosSecondsLeft / 60)).padStart(2, '0');
+                const s = String(sosSecondsLeft % 60).padStart(2, '0');
+                document.getElementById('sos-timer-display').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function resetSosTimer() {
+            clearInterval(sosTimerInterval);
+            sosTimerInterval = null;
+            sosSecondsLeft = 180;
+            document.getElementById('sos-timer-display').innerText = "03:00";
+        }
+
+        // =========================================================================
+        // MÓDULO 7: ACORDOS DE ORIGEM & TRADUTOR DE FRASES (DINÂMICOS!)
+        // =========================================================================
+        function renderClassTopics() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const intro = document.getElementById('class-intro-text');
+            if (intro) {
+                intro.innerHTML = `Adaptado para <strong>Parceiro A (${mA.cls.short} • ${mA.mbti.code})</strong> e <strong>Parceiro B (${mB.cls.short} • ${mB.mbti.code})</strong>.`;
+            }
+
+            const topics = [
+                {
+                    title: "🍽️ Passeios, Restaurantes & Presentes",
+                    secretA: mA.prof.socialClass === 'baixa'
+                        ? "Receio de aceitar algo caro e sentir que perdeu a independência ou ficou em dívida."
+                        : "Vontade de agradar e receio de sugerir algo fora do conforto do parceiro.",
+                    secretB: mB.prof.socialClass === 'alta'
+                        ? "Desejo sincero de oferecer momentos bons e tristeza se o gesto parece rejeitado."
+                        : "Cuidado com o orçamento para não passar aperto depois.",
+                    agreement: "Combinar o orçamento antes sem surpresas e alternar programas simples/gratuitos com ocasiões especiais."
+                },
+                {
+                    title: "🔧 Imprevistos da Rotina",
+                    secretA: mA.isJ ? "Mudanças de última hora bagunçam a sensação de segurança." : "Problemas práticos puxam toda a atenção de uma vez.",
+                    secretB: mB.isJ ? "Falta de previsibilidade gera ansiedade rápida." : "Tenta lidar com calma, mas pode parecer desligado da urgência.",
+                    agreement: "Acolher primeiro o cansaço do outro ('vejo o quanto isso pesou hoje') antes de dar soluções."
+                },
+                {
+                    title: "🏡 Encontros com as Famílias",
+                    secretA: `Como ${mA.mbti.code} (${mA.cls.short}), pode sentir cansaço por precisar se adaptar a costumes diferentes.`,
+                    secretB: `Como ${mB.mbti.code} (${mB.cls.short}), pode ficar tenso querendo que tudo dê certo e ninguém se sinta deslocado.`,
+                    agreement: "Combinar antes um sinal discreto de apoio e liberdade para irem embora juntos se alguém cansar."
+                },
+                {
+                    title: "🗣️ Jeito de Falar nas Conversas Difíceis",
+                    secretA: mA.isE ? "Falar com energia e direto ao ponto é sinal de envolvimento e sinceridade." : "Ficar quieto é tentativa de pensar direito sem machucar ninguém.",
+                    secretB: mB.isE ? "Precisa colocar para fora logo para aliviar o aperto no peito." : "Abaixar o tom ou pausar é forma de preservar o respeito e não explodir.",
+                    agreement: "Respeitar os dois estilos: desacelerar a fala sem exigir frieza, e avisar quando precisar de silêncio."
+                }
+            ];
+
+            const container = document.getElementById('class-topics-container');
+            if (!container) return;
+            container.innerHTML = topics.map(t => `
+                <div class="p-5 rounded-2xl bg-slate-900/75 border border-slate-800 space-y-3">
+                    <h3 class="font-bold text-white text-lg">${t.title}</h3>
+                    <p class="text-sm text-amber-200/90"><strong>Lado do Parceiro A (${mA.mbti.code}):</strong> ${t.secretA}</p>
+                    <p class="text-sm text-violet-200/90"><strong>Lado do Parceiro B (${mB.mbti.code}):</strong> ${t.secretB}</p>
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-sm text-emerald-100">
+                        <strong>Combinado que funciona:</strong> ${t.agreement}
+                    </div>
+                </div>
+            `).join('');
+
+            // Atualiza cláusulas do contrato
+            const checklist = document.getElementById('habitus-checklist');
+            if (checklist) {
+                const clauses = [
+                    `Dinheiro e passeios transparentes (${mA.cls.short} × ${mB.cls.short}): combinar valores antes, sem gerar dívida emocional ou constrangimento.`,
+                    `Nenhuma dor vale menos que a outra: acolher tanto o cansaço prático do dia a dia quanto a dor emocional de cada um.`,
+                    `Pausa com hora marcada (${mA.mbti.code} × ${mB.mbti.code}): qualquer um pode pedir 20 minutos para respirar, dizendo exatamente que horas volta para conversar.`,
+                    `Aviso de bateria baixa: quando o cansaço ou a tristeza baterem, avisar com 1 frase curta ou emoji para o silêncio não ser confundido com frieza.`
+                ];
+                checklist.innerHTML = clauses.map((cl) => `
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 cursor-pointer">
+                        <input type="checkbox" checked onchange="updateHabitusContract()" class="mt-1 accent-indigo-500" value="${cl}">
+                        <span class="text-sm text-slate-200">${cl}</span>
+                    </label>
+                `).join('');
+            }
+            updateHabitusContract();
+        }
+
+        function updateHabitusContract() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const checks = Array.from(document.querySelectorAll('#habitus-checklist input[type="checkbox"]:checked'));
+            const lines = checks.map((c, i) => `${i + 1}. ${c.value}`);
+            const text = lines.length > 0
+                ? `NOSSO ACORDO DE RESPEITO & CUIDADO (${mA.mbti.code} + ${mB.mbti.code}):\n\n${lines.join('\n\n')}`
+                : "Marque pelo menos um combinado acima para montar o acordo de vocês.";
+            document.getElementById('habitus-contract-preview').innerText = text;
+        }
+
+        function copyHabitusContract() {
+            const text = document.getElementById('habitus-contract-preview').innerText;
+            copyTextSafe(text, "Acordo do casal copiado com sucesso!");
+        }
+
+        function renderDecoder() {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+            const items = [
+                {
+                    said: "“Deixa quieto, eu me viro sozinho.”",
+                    heard: "“Você não serve para me ajudar e não precisa de mim.”",
+                    truth: `“Estou sobrecarregado (${mA.cls.short}) e acostumado a resolver tudo sozinho para não dar trabalho, mas queria sentir você do meu lado.”`
+                },
+                {
+                    said: "“Não sei o que dizer agora...” (e fica em silêncio)",
+                    heard: "“Você não liga para mim e está sendo frio.”",
+                    truth: `“Minha cabeça (${!mA.isE ? mA.mbti.code : mB.mbti.code}) travou tentando organizar o que sinto sem falar besteira. Me dá 15 minutos que eu volto.”`
+                },
+                {
+                    said: "“Você está exagerando com isso.”",
+                    heard: "“O que eu sinto é bobo e não importa.”",
+                    truth: "“Eu me assustei com a intensidade do momento e tentei diminuir o assunto para acalmar minha própria ansiedade.”"
+                },
+                {
+                    said: "“Acho que você está cansado de mim.”",
+                    heard: "“Você está me acusando de não te amar.”",
+                    truth: "“Meu medo de perder nossa conexão disparou hoje e eu só precisava de um abraço e de ouvir que estamos bem.”"
+                }
+            ];
+
+            const container = document.getElementById('decoder-container');
+            if (!container) return;
+            container.innerHTML = items.map(item => `
+                <div class="grid md:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-900/75 border border-slate-800 text-sm">
+                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                        <div class="text-xs font-bold text-slate-400 mono uppercase mb-1">O que foi dito</div>
+                        <p class="text-white font-semibold">${item.said}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                        <div class="text-xs font-bold text-rose-300 mono uppercase mb-1">O que o medo ouviu</div>
+                        <p class="text-rose-100">${item.heard}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                        <div class="text-xs font-bold text-emerald-300 mono uppercase mb-1">O que realmente significa</div>
+                        <p class="text-emerald-100">${item.truth}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // SINCRONIZAÇÃO GLOBAL AUTOMÁTICA (REFAZ TODAS AS 7 ABAS + SALVA)
+        // =========================================================================
+        function syncAllProfileViews(shouldSave = false) {
+            const mA = getPartnerMeta('A');
+            const mB = getPartnerMeta('B');
+
+            document.getElementById('class-select-a').value = mA.prof.socialClass;
+            document.getElementById('class-select-b').value = mB.prof.socialClass;
+
+            document.getElementById('header-badge-a').innerText = `Parceiro A: ${mA.cls.short} • ${mA.mbti.code} • ${mA.cids.length} CID-10`;
+            document.getElementById('header-badge-b').innerText = `Parceiro B: ${mB.cls.short} • ${mB.mbti.code} • ${mB.cids.length} CID-10`;
+            document.getElementById('studio-sub-a').innerText = `${mA.mbti.code} (${mA.mbti.name}) • ${mA.cls.short}`;
+            document.getElementById('studio-sub-b').innerText = `${mB.mbti.code} (${mB.mbti.name}) • ${mB.cls.short}`;
+            document.getElementById('mbti-selected-label-a').innerText = `${mA.mbti.code} — ${mA.mbti.name}`;
+            document.getElementById('mbti-selected-label-b').innerText = `${mB.mbti.code} — ${mB.mbti.name}`;
+
+            // Atualiza listas e etiquetas do configurador
+            renderMbtiList('A');
+            renderMbtiList('B');
+            renderCidList('A');
+            renderCidList('B');
+            renderCidChips('A');
+            renderCidChips('B');
+
+            // Aba 1: Gráficos e Matriz
+            const polyA = document.getElementById('radar-poly-a');
+            const polyB = document.getElementById('radar-poly-b');
+            if (polyA) polyA.setAttribute('points', computeRadarPoints('A'));
+            if (polyB) polyB.setAttribute('points', computeRadarPoints('B'));
+            const legA = document.getElementById('radar-legend-a');
+            const legB = document.getElementById('radar-legend-b');
+            if (legA) legA.innerText = `Parceiro A (${mA.cls.short} • ${mA.mbti.code})`;
+            if (legB) legB.innerText = `Parceiro B (${mB.cls.short} • ${mB.mbti.code})`;
+            updateSeesawChart();
+            renderDynamicProfileMatrix();
+
+            // Abas 2, 3, 4, 5, 6 e 7: Tudo regenerado automaticamente!
+            renderScenarios();
+            updateThermometer();
+            runDbtDeconstructor();
+            updateDoubleDepressionProtocol();
+            renderSosButtons();
+            renderSosDetail(activeSosId);
+            renderClassTopics();
+            renderDecoder();
+
+            if (shouldSave) {
+                saveProfilesToStorage();
+            }
+        }
+
+        function updateLensButtonUI() {
+            const btn = document.getElementById('lens-toggle-btn');
+            if (!btn) return;
+            if (humanLensActive) {
+                btn.innerText = "🌿 Simples & Acolhedora (Ativo)";
+                btn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all";
+            } else {
+                btn.innerText = "🔬 Termos Técnicos (MBTI / CID-10)";
+                btn.className = "px-3.5 py-2 rounded-lg text-sm font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 hover:bg-blue-500/30 transition-all";
+            }
+        }
+
+        function toggleLensMode() {
+            humanLensActive = !humanLensActive;
+            updateLensButtonUI();
+            syncAllProfileViews(true);
+        }
+
+        // =========================================================================
+        // INICIALIZAÇÃO SEGURA (CARREGA PERFIS SALVOS AUTOMATICAMENTE)
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                loadProfilesFromStorage();
+                updateLensButtonUI();
+                syncAllProfileViews(false);
+            } catch (err) {
+                console.error("Erro na inicialização do Guia:", err);
+            }
+        });
+    </script>
+</body>
+</html>
